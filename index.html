@@ -108,6 +108,9 @@ button{min-height:34px}
 @media (max-width:700px){.team{grid-template-columns:1fr}}
 .disc{font-size:12px;line-height:1.45;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card)}
 footer.disc{max-width:1200px;margin:6px auto 18px;width:calc(100% - 24px)}
+/* print fixes */
+html.pf-printing table.pf-wide{font-size:9px!important;min-width:0!important}html.pf-printing table.pf-wide th,html.pf-printing table.pf-wide td{padding:2px 3px!important;font-size:inherit!important}html.pf-printing table.pf-wide *{white-space:normal!important;min-width:0!important;font-size:inherit!important}html.pf-measure,html.pf-measure body{width:700px!important}html.pf-measure main{padding:0!important;max-width:none!important;margin:0!important}html.pf-measure.pf-land,html.pf-measure.pf-land body{width:960px!important}html.pf-measure .card,html.pf-measure .grid>*{min-width:0!important}
+@media print{body{display:table!important;width:100%;table-layout:fixed}main{display:table-row-group}footer.disc{display:table-footer-group!important;position:static!important;break-inside:avoid;page-break-inside:avoid;font-size:8.5px!important;line-height:1.25!important;color:#333!important;background:#fff!important;border:0!important}footer.disc b{margin-right:.35em}main [style*="max-height"]{max-height:none!important;overflow:visible!important}}
 #login{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px}
 #login[hidden]{display:none}
 .lcard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:auto}
@@ -713,8 +716,8 @@ function vDasha(){
   const subs=[['yog','Yogini'],['nar','Narayana'],['chara','Chara'],['kal','Kalachakra']];
   let body='';
   if(sub==='vim'){
-    body=`<div class="card"><h3>Vimshottari (120 yrs, Moon nakshatra) – on ${fd(ms)}</h3>${dashaNowTable(C,ms,fd(ms))}</div>
-     <div class="card"><h3>Full table</h3>${C.dasha.map(m=>`<details><summary><b>${m.lord}</b> ${fd(m.start)} → ${fd(m.end)}</summary>${m.ads.map(a=>`<details style="margin-left:14px"><summary>${m.lord}–${a.lord} &nbsp;<span class="mute">${fd(a.start)} → ${fd(a.end)}</span></summary><table>${a.pds.map(p=>`<tr><td>${m.lord}–${a.lord}–${p.lord}</td><td>${fd(p.start)} → ${fd(p.end)}</td></tr>`).join('')}</table></details>`).join('')}</details>`).join('')}</div>`;
+    body=`${dvHead(c,C)}<div class="card"><h3>${dvTitle()} – on ${fd(ms)}</h3>${dashaNowTable(dvChart(C),ms,fd(ms))}</div>
+     <div class="card"><h3>Full table</h3>${dvChart(C).dasha.map(m=>`<details><summary><b>${m.lord}</b> ${fd(m.start)} → ${fd(m.end)}</summary>${m.ads.map(a=>`<details style="margin-left:14px"><summary>${m.lord}–${a.lord} &nbsp;<span class="mute">${fd(a.start)} → ${fd(a.end)}</span></summary><table>${a.pds.map(p=>`<tr><td>${m.lord}–${a.lord}–${p.lord}</td><td>${fd(p.start)} → ${fd(p.end)}</td></tr>`).join('')}</table></details>`).join('')}</details>`).join('')}</div>`;
   }else if(sub==='yog'){
     const Y=yoginiDasha(C),m=fnd(Y,ms),a=m&&fnd(m.ads,ms),p=a&&fnd(a.pds,ms);
     const row=(l,o)=>`<tr><td>${l}</td><td><b>${o.y[0]}</b> (${o.y[1]}, ${o.y[2]} yrs)</td><td>${fd(o.start)}</td><td>${fd(o.end)}</td></tr>`;
@@ -730,7 +733,7 @@ function vDasha(){
     body=charaChoiceHTML(c,C,V.ukjs||'7-karaka',ukjOpt(),false);
   }
   return `<div class="card"><div class="row"><h2 style="margin:0">Dashas</h2>${chartSel(c)}<span class="mute" style="margin-left:auto">As on date: <input type="date" value="${isoD(ms)}" onchange="setDs(this.value)"></span></div>
-   <div class="row" style="margin-top:8px"><b style="color:var(--acc)">Dasha</b><span class="mute">›</span><button class="${top==='vim'?'on':''}" onclick="V.dtop='vim';render()">Vimshottari</button><button class="${top==='other'?'on':''}" onclick="V.dtop='other';render()">Yogini · Narayana · Chara · Kalachakra</button><button onclick="V.dtop='dpv';render()">Dasha Pravesh</button></div>${top==='other'?`<div class="row" style="margin-top:8px">${subs.map(([k,l])=>`<button class="sm ${sub===k?'on':''}" onclick="V.ds2='${k}';render()">${l}</button>`).join('')}</div>`:''}</div>${body}`;
+   <div class="row" style="margin-top:8px"><b style="color:var(--acc)">Dasha</b><span class="mute">›</span><button class="${top==='vim'?'on':''}" onclick="V.dtop='vim';render()">Vimshottari</button><button onclick="V.dtop='vpc';render()">Vimshottari Pravesh</button><button class="${top==='other'?'on':''}" onclick="V.dtop='other';render()">Yogini · Narayana · Chara · Kalachakra</button><button onclick="V.dtop='dpv';render()">Dasha Pravesh</button></div>${top==='other'?`<div class="row" style="margin-top:8px">${subs.map(([k,l])=>`<button class="sm ${sub===k?'on':''}" onclick="V.ds2='${k}';render()">${l}</button>`).join('')}</div>`:''}</div>${body}`;
 }
 /* ============ JAIMINI: ARUDHA PADAS & RASHI DRISHTI ============ */
 const AR_NAMES=['AL – Arudha Lagna','A2 – Dhana Pada','A3 – Vikrama Pada','A4 – Matri Pada','A5 – Mantra Pada','A6 – Roga Pada','A7 – Dara Pada','A8 – Mrityu Pada','A9 – Bhagya Pada','A10 – Rajya Pada','A11 – Labha Pada','A12 – Upapada (UL)'];
@@ -14641,10 +14644,10 @@ function dpaCompareCards(c,node,year){
 }
 
 /* ---------- screen ---------- */
-function vDashaSub(){return V.dtop==='dpv'?vDashaPravesh():vDasha()}
+function vDashaSub(){return V.dtop==='dpv'?vDashaPravesh():V.dtop==='vpc'?vVimPravesh():vDasha()}
 function dpaBar(c){
   return `<div class="card"><div class="row"><h2 style="margin:0">Dashas</h2>${chartSel(c)}</div>
-   <div class="row" style="margin-top:8px"><b style="color:var(--acc)">Dasha</b><span class="mute">›</span><button onclick="V.dtop='vim';render()">Vimshottari</button><button onclick="V.dtop='other';render()">Yogini · Narayana · Chara · Kalachakra</button><button class="on" onclick="V.dtop='dpv';render()">Dasha Pravesh</button></div></div>`;
+   <div class="row" style="margin-top:8px"><b style="color:var(--acc)">Dasha</b><span class="mute">›</span><button onclick="V.dtop='vim';render()">Vimshottari</button><button onclick="V.dtop='vpc';render()">Vimshottari Pravesh</button><button onclick="V.dtop='other';render()">Yogini · Narayana · Chara · Kalachakra</button><button class="on" onclick="V.dtop='dpv';render()">Dasha Pravesh</button></div></div>`;
 }
 const dpaTable=(head,rows)=>`<div style="overflow-x:auto"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const dpaOk=t=>`<span style="color:#2e8b57;font-weight:700">✓ ${t}</span>`, dpaNo=t=>`<span style="color:#c0392b;font-weight:700">✗ ${t}</span>`;
@@ -15391,6 +15394,1164 @@ function dpaTests(){
   return R;
 }
 
+/* ============ VIMSHOTTARI VARIATIONS on the Dasha › Vimshottari screen ============
+   Five starting points, chosen from a drop-down. Janma is the existing calculation, untouched.
+   For the others the SAME AppstroSutras function dashas() is used (same year-length preference); only the starting
+   longitude changes: the chosen reference (Moon or Lagna) moved forward by a whole number of nakshatras, so the
+   fraction already passed in the reference's own star is unchanged. The cached chart is never altered. */
+const DVAR=[ /* key, name, counted from, reference, nakshatras counted forward */
+  ['janma','Janma Vimshottari','Janma Vimshottari – from the natal Moon (usual)','Moon',0],
+  ['lagna','Lagna Vimshottari','Lagna Vimshottari – from the Lagna nakshatra','Lagna',0],
+  ['kshema','Kshema Vimshottari','Kshema Vimshottari – from the 4th nakshatra from the Moon','Moon',3],
+  ['utpanna','Utpanna Vimshottari','Utpanna Vimshottari – from the 5th nakshatra from the Moon','Moon',4],
+  ['adhana','Adhana Vimshottari','Adhana Vimshottari – from the 8th nakshatra from the Moon','Moon',7]];
+/* the two Vimshottari screens each keep their own choice */
+const dvSlot=()=>V.dtop==='vpc'?'vpvar':'dvar';
+const dvKey=()=>DVAR.some(v=>v[0]===V[dvSlot()])?V[dvSlot()]:'janma';
+const dvRow=key=>DVAR.find(v=>v[0]===key)||DVAR[0];
+function dvStart(C,key){
+  const v=dvRow(key), nl=360/27, ref=v[3]==='Lagna'?C.ascLon:C.P.Moon.lon, refNak=Math.floor(ref/nl), within=ref-refNak*nl, frac=within/nl,
+    target=(refNak+v[4])%27, lord=DORD[target%9];
+  return {v,ref,refNak,target,lord,frac,within,balance:(1-frac)*DY[lord]};
+}
+function dvDashas(C,key){
+  if(key==='janma')return C.dasha;
+  const s=dvStart(C,key);
+  return dashas(s.target*(360/27)+s.within,C.ms);
+}
+/* a copy of the chart that carries the chosen periods, for the existing table functions */
+function dvChart(C){const key=dvKey();return key==='janma'?C:Object.assign({},C,{dasha:dvDashas(C,key)})}
+function dvTitle(){const key=dvKey();return key==='janma'?'Vimshottari (120 yrs, Moon nakshatra)':dvRow(key)[1]+' (120 yrs)'}
+/* how far the dates move for one minute of birth-time error, and how close the starting point is to a star boundary */
+function dvSense(c,C,key){
+  const s=dvStart(C,key), perArcMin=DY[s.lord]*yrMs()/86400000/800;
+  const speed=Math.abs(s.v[3]==='Lagna'?dpaAscSpeed(c.lat,c.lon,C.ms):dpaMoonSpeed(C.ms));
+  const edge=Math.min(s.within,360/27-s.within)*60;
+  return {perMinute:perArcMin*speed,minutes:edge/speed};
+}
+function dvHead(c,C){
+  const key=dvKey(), s=dvStart(C,key), x=dvSense(c,C,key), yd=PF().yearLen||365.25;
+  const row=(a,b)=>`<tr><td><span>${a}</span></td><td>${b}</td></tr>`;
+  return `<div class="card"><div class="row"><b><span>Vimshottari variation</span></b>
+      <select aria-label="Vimshottari variation" onchange="V[dvSlot()]=this.value;render()">${opt(DVAR.map(v=>[v[0],v[2]]),key)}</select></div>
+    <table style="margin-top:8px">${row(s.v[3]==='Lagna'?'Nakshatra of the Lagna':'Nakshatra of the Moon',`<span>${NAKS[s.refNak]}</span>`)}
+      ${row('Dasha is counted from the nakshatra',`<b>${NAKS[s.target]}</b>`)}
+      ${row('First Mahadasha lord',`<b>${s.lord}</b>`)}
+      ${row('Balance at birth',`<span translate="no">${Variants.ymd(s.balance,yd)} · ${s.balance.toFixed(4)} / ${DY[s.lord]}</span>`)}
+      ${row('Dates move for 1 minute of birth-time error',`<span translate="no">≈ ${x.perMinute.toFixed(1)}</span> <span>days</span>`)}</table>
+    ${x.minutes<5?'<p style="color:#c0392b;font-weight:700"><span>A birth-time difference of under 5 minutes can change the first Mahadasha lord of this variation.</span></p>':''}
+    ${key==='janma'?'':'<p style="margin:8px 0 0"><b><span>This is not the usual Janma Vimshottari. Only this screen changes; the rest of AppstroSutras keeps using Janma Vimshottari.</span></b></p><p class="mute" style="margin:6px 0 0"><span>The variations are shown as calculation only. Their attribution to Brihat Parashara Hora Shastra is not verified.</span></p>'}
+  </div>`;
+}
+/* ---------- beginning date AND time of each Mahadasha, Antardasha and Pratyantardasha ---------- */
+/* the horoscope's standard clock (daylight saving not added), as on the Dasha Pravesh screens */
+const dvOffset=c=>+c.tz||0;
+function dvZone(off){const a=Math.abs(off);return 'UTC'+(off>=0?'+':'−')+Math.floor(a)+':'+String(Math.round((a%1)*60)).padStart(2,'0')}
+/* date and time of a moment on that clock, following the app's date and 12/24-hour preferences */
+function dvStamp(ms,off){const local=ms+off*3600000;return fd(local)+' '+t12(new Date(local).toISOString().slice(11,16))}
+function dvNowTimes(C,ms,off){
+  const d=dashaAt(C,ms); if(!d||!d.r.ad||!d.r.pd)return '<p class="mute">Date is outside the computed dasha range.</p>';
+  const row=(l,o)=>`<tr><td>${l}</td><td><b>${o.lord}</b></td><td><span translate="no">${dvStamp(o.start,off)}</span>${o.start<C.ms?' <br><span class="mute">began before birth</span>':''}</td><td><span translate="no">${dvStamp(o.end,off)}</span></td></tr>`;
+  return `<div style="overflow-x:auto"><table><tr><th>Dasha level</th><th>Lord</th><th>Begins (date and time)</th><th>Ends (date and time)</th></tr>${row('Mahadasha',d.r.md)}${row('Antardasha',d.r.ad)}${row('Pratyantardasha',d.r.pd)}</table></div>`;
+}
+addTrX([
+ ['Dasha level','दशा स्तर','દશા સ્તર'],
+ ['Begins (date and time)','आरंभ (तिथि और समय)','આરંભ (તારીખ અને સમય)'],
+ ['Ends (date and time)','समाप्ति (तिथि और समय)','સમાપ્તિ (તારીખ અને સમય)'],
+ ['began before birth','जन्म से पहले आरंभ','જન્મ પહેલાં આરંભ'],
+ ['Dates and times are in the horoscope\'s time zone, without daylight saving:','तिथि और समय कुंडली के समय क्षेत्र में हैं, डेलाइट सेविंग के बिना:','તારીખ અને સમય કુંડળીના સમય ક્ષેત્રમાં છે, ડેલાઇટ સેવિંગ વિના:'],
+ ['The time is calculated, not proven accurate. See the birth-time effect in the box above.','समय गणना से निकला है, उसकी शुद्धता प्रमाणित नहीं है। ऊपर के बॉक्स में जन्म समय का प्रभाव देखें।','સમય ગણતરીથી મળ્યો છે, તેની ચોકસાઈ સાબિત થઈ નથી. ઉપરના બોક્સમાં જન્મ સમયની અસર જુઓ.'],
+ ['Running periods are shown as at','चालू दशाएँ इस क्षण के लिए दिखाई गई हैं','ચાલુ દશાઓ આ ક્ષણ માટે બતાવી છે']]);
+addTrX([
+ ['Vimshottari variation','विंशोत्तरी प्रकार','વિંશોત્તરી પ્રકાર'],
+ ['Janma Vimshottari – from the natal Moon (usual)','जन्म विंशोत्तरी – जन्म चंद्र से (प्रचलित)','જન્મ વિંશોત્તરી – જન્મ ચંદ્રથી (પ્રચલિત)'],
+ ['Lagna Vimshottari – from the Lagna nakshatra','लग्न विंशोत्तरी – लग्न नक्षत्र से','લગ્ન વિંશોત્તરી – લગ્ન નક્ષત્રથી'],
+ ['Kshema Vimshottari – from the 4th nakshatra from the Moon','क्षेम विंशोत्तरी – चंद्र से चौथे नक्षत्र से','ક્ષેમ વિંશોત્તરી – ચંદ્રથી ચોથા નક્ષત્રથી'],
+ ['Utpanna Vimshottari – from the 5th nakshatra from the Moon','उत्पन्न विंशोत्तरी – चंद्र से पाँचवें नक्षत्र से','ઉત્પન્ન વિંશોત્તરી – ચંદ્રથી પાંચમા નક્ષત્રથી'],
+ ['Adhana Vimshottari – from the 8th nakshatra from the Moon','आधान विंशोत्तरी – चंद्र से आठवें नक्षत्र से','આધાન વિંશોત્તરી – ચંદ્રથી આઠમા નક્ષત્રથી'],
+ ['Nakshatra of the Moon','चंद्र का नक्षत्र','ચંદ્રનું નક્ષત્ર'],
+ ['Nakshatra of the Lagna','लग्न का नक्षत्र','લગ્નનું નક્ષત્ર'],
+ ['Dasha is counted from the nakshatra','दशा इस नक्षत्र से गिनी गई है','દશા આ નક્ષત્રથી ગણી છે'],
+ ['First Mahadasha lord','प्रथम महादशा स्वामी','પ્રથમ મહાદશા સ્વામી'],
+ ['Balance at birth','जन्म के समय शेष','જન્મ સમયે બાકી'],
+ ['Dates move for 1 minute of birth-time error','जन्म समय में 1 मिनट की भूल से तिथियाँ खिसकती हैं','જન્મ સમયમાં 1 મિનિટની ભૂલથી તારીખો ખસે છે'],
+ ['days','दिन','દિવસ'],
+ ['A birth-time difference of under 5 minutes can change the first Mahadasha lord of this variation.','जन्म समय में 5 मिनट से कम का अंतर इस प्रकार का प्रथम महादशा स्वामी बदल सकता है।','જન્મ સમયમાં 5 મિનિટથી ઓછો તફાવત આ પ્રકારના પ્રથમ મહાદશા સ્વામીને બદલી શકે છે.'],
+ ['This is not the usual Janma Vimshottari. Only this screen changes; the rest of AppstroSutras keeps using Janma Vimshottari.','यह प्रचलित जन्म विंशोत्तरी नहीं है। केवल यही स्क्रीन बदलती है; AppstroSutras के बाकी भाग जन्म विंशोत्तरी ही उपयोग करते हैं।','આ પ્રચલિત જન્મ વિંશોત્તરી નથી. ફક્ત આ સ્ક્રીન બદલાય છે; AppstroSutras ના બાકીના ભાગો જન્મ વિંશોત્તરી જ વાપરે છે.'],
+ ['The variations are shown as calculation only. Their attribution to Brihat Parashara Hora Shastra is not verified.','ये प्रकार केवल गणना के रूप में दिखाए गए हैं। इन्हें बृहत् पाराशर होरा शास्त्र का मानना सत्यापित नहीं है।','આ પ્રકારો ફક્ત ગણતરી રૂપે બતાવ્યા છે. તેમને બૃહત્ પારાશર હોરા શાસ્ત્રના ગણવાની ચકાસણી થઈ નથી.']]);
+addTr([['Janma Vimshottari','जन्म विंशोत्तरी','જન્મ વિંશોત્તરી'],['Lagna Vimshottari','लग्न विंशोत्तरी','લગ્ન વિંશોત્તરી'],['Kshema Vimshottari','क्षेम विंशोत्तरी','ક્ષેમ વિંશોત્તરી'],['Utpanna Vimshottari','उत्पन्न विंशोत्तरी','ઉત્પન્ન વિંશોત્તરી'],['Adhana Vimshottari','आधान विंशोत्तरी','આધાન વિંશોત્તરી']]);
+
+/* ---------- tests ---------- */
+function dvTests(){
+  const R=[],t=cxT(R);
+  const base={id:'dvT',name:'Check',date:'1980-08-07',time:'10:30',tz:5.5,lat:23.2599,lon:77.4126,place:'test',ay:'lahiri',node:'mean',hs:'whole'};
+  const births=[base,Object.assign({},base,{date:'1983-02-11'}),Object.assign({},base,{date:'1986-11-22',time:'15:45'}),
+    Object.assign({},base,{date:'1995-06-15',time:'23:58',sec:47,tz:-5,dst:1,lat:40.7128,lon:-74.006}),Object.assign({},base,{date:'2004-01-01',time:'00:03',tz:5.75,lat:27.7,lon:85.32,ay:'kp'}),
+    Object.assign({},base,{date:'1969-03-30',time:'04:12'}),Object.assign({},base,{date:'2015-10-09',time:'19:05'})];
+  const keepUi=S.ui, keepD=V.dvar, keepTop=V.dtop, keepVp=V.vpvar;
+  V.dtop='vim';
+  const setYear=y=>{S.ui=Object.assign({},keepUi,{pref:Object.assign({},keepUi&&keepUi.pref,{yearLen:y})})};
+  let n=0,bad=0;
+  try{
+    [365.25,365.2422,360].forEach(y=>{setYear(y);births.forEach(c=>{
+      const a=dpaChart(c,'mean'), C=Object.assign({},a.C,{dasha:dashas(a.C.P.Moon.lon,a.C.ms)});
+      DVAR.forEach(v=>{const mine=dvDashas(C,v[0]), pk=DP.dashas(a.ch,y,v[0]);
+        pk.list.forEach((m,i)=>{n++;if(!mine[i]||mine[i].lord!==m.lord||Math.abs(mine[i].start-m.start)>1000||Math.abs(mine[i].end-m.end)>1000)bad++;
+          if(i<3)DP.subPeriods(m).forEach((s,j)=>{n++;const q=mine[i].ads[j];if(!q||q.lord!==s.lord||Math.abs(q.start-s.start)>1000)bad++;
+            DP.subPeriods(s).forEach((p,k)=>{n++;const z=q&&q.pds[k];if(!z||z.lord!==p.lord||Math.abs(z.start-p.start)>1000)bad++})})});
+      });
+    })});
+  }finally{S.ui=keepUi}
+  t('All five variations equal the package\'s own five-variation calculation (a separate program): Mahadashas, and Antardashas and Pratyantardashas of the first three, for seven births and three year lengths (29400 comparisons)','29400,0',n+','+bad);
+
+  /* Part 6 variation check values, using the app's own dashas() on the package's test positions */
+  const v1=DPA_PART6[0], ch=DP.chartFromBirth({date:v1.date,time:v1.time,tz:5.5,lat:23.2599,lon:77.4126}), fake={P:{Moon:{lon:ch.pl.Moon.lon}},ascLon:ch.asc,ms:ch.ms};
+  let fails=[],count=0;
+  try{setYear(365.25636);
+    fake.dasha=dashas(fake.P.Moon.lon,fake.ms);
+    DPA_PART6_VAR.forEach(([id,lord,bal,end])=>{const s=dvStart(fake,id), d=dvDashas(fake,id);
+      [[lord,s.lord],[lord,d[0].lord],[bal,s.balance.toFixed(4)],[end,new Date(d[0].end).toISOString().slice(0,10)]].forEach(([e,g])=>{count++;if(String(e)!==String(g))fails.push(id+' '+e+' got '+g)})});
+  }finally{S.ui=keepUi}
+  t('The package\'s published check values for the five variations (starting lord, balance, first period end) are reproduced with the app\'s own function','20,',count+','+fails.join('; '));
+
+  const C=getC(base), before=JSON.stringify(C.dasha);
+  V.dvar='janma';
+  t('Janma uses the existing chart periods themselves, and the chart object is passed through unchanged','true,true',[dvDashas(C,'janma')===C.dasha,dvChart(C)===C].join());
+  DVAR.forEach(v=>{V.dvar=v[0];dvChart(C)});
+  t('Choosing a variation never changes the stored chart, so the other screens keep Janma Vimshottari','true',JSON.stringify(C.dasha)===before&&getC(base)===C);
+  V.dvar='nonsense';
+  t('An unknown choice falls back to Janma','janma,Vimshottari (120 yrs, Moon nakshatra)',dvKey()+','+dvTitle());
+
+  const keepS=[V.chartId,V.dtop,V.dsms], shots={}; let broken=0, wrong=0;
+  try{
+    S.charts.push(base); V.chartId=base.id; V.dtop='vim'; V.dsms=Date.UTC(2019,5,1,6,30);
+    DVAR.forEach(v=>{V.dvar=v[0];const h=vDasha();shots[v[0]]=h;
+      if(/undefined|NaN|Invalid Date/.test(h.replace(/<[^>]+>/g,' ')))broken++;
+      const doc=new DOMParser().parseFromString(h,'text/html'), tb=[...doc.querySelectorAll('table')].find(x=>/Pratyantardasha/.test(x.textContent)), cells=[...tb.querySelectorAll('tr')].slice(1).map(r=>r.querySelectorAll('td')[1].textContent);
+      const d=dashaAt(Object.assign({},C,{dasha:dvDashas(C,v[0])}),V.dsms);
+      if(cells.join()!==[d.md,d.ad,d.pd].join())wrong++;
+      const first=doc.querySelector('details summary b'); if(!first||first.textContent!==dvDashas(C,v[0])[0].lord)wrong++;
+      if(doc.querySelectorAll('select[aria-label="Vimshottari variation"] option').length!==5)wrong++;
+    });
+    V.dvar='janma';
+  }finally{
+    S.charts.splice(S.charts.indexOf(base),1);[V.chartId,V.dtop,V.dsms]=keepS;V.dvar=keepD;
+  }
+  t('For every choice the Vimshottari screen shows that variation\'s running periods and full table, offers all five, and shows no broken value','0,0',broken+','+wrong);
+  t('The title and the warning change with the choice: Janma keeps the old title and has no warning; the others are named and warned','true,true,true',
+    [shots.janma.includes('Vimshottari (120 yrs, Moon nakshatra) – on')&&!shots.janma.includes('This is not the usual'),
+     ['lagna','kshema','utpanna','adhana'].every(k=>shots[k].includes(dvRow(k)[1]+' (120 yrs) – on')&&shots[k].includes('This is not the usual')&&shots[k].includes('not verified')),
+     shots.lagna.includes('Nakshatra of the Lagna')&&shots.kshema.includes('Nakshatra of the Moon')].join());
+
+  /* beginning date and time */
+  const keepP=S.ui, plain=(extra)=>{S.ui=Object.assign({},keepUi,{pref:Object.assign({},keepUi&&keepUi.pref,{dateFmt:'iso',time12:false,yearLen:365.25},extra||{})})};
+  const keepS2=[V.chartId,V.dtop,V.dsms,V.vpvar];
+  let stampOk='', ampm='', fullN=0, fullBad=0, runBad=0, chainBad=0, dpBad=0, dpN=0, offHas=true, onHas=false, before1='', after1='';
+  try{
+    plain();
+    stampOk=[dvStamp(Date.UTC(2026,0,1,20,0),5.5),dvStamp(Date.UTC(2026,0,1,2,15),-5),dvStamp(Date.UTC(2026,5,30,23,59,59),0),dvStamp(Date.UTC(2026,11,31,18,15),5.75)].join('|');
+    plain({time12:true}); ampm=dvStamp(Date.UTC(2026,0,1,20,0),5.5); plain();
+    [births[0],births[3]].forEach((c,bi)=>{
+      const ch=Object.assign({},c,{id:'dvTime'+bi,name:'Time check'}), off=+ch.tz;
+      S.charts.push(ch);
+      try{
+        V.chartId=ch.id; V.dtop='vpc'; V.dsms=Date.UTC(2026,10,26,12,0);
+        DVAR.forEach(v=>{
+          V.vpvar=v[0];
+          const h=vVimPravesh(), doc=new DOMParser().parseFromString(h,'text/html'), per=dvDashas(getC(ch),v[0]), span=(x,y)=>dvStamp(x.start,off)+' → '+dvStamp(y.end,off), squash=s=>s.replace(/\s+/g,' ').trim();
+          const card=[...doc.querySelectorAll('.card')].find(x=>x.querySelector('h3')&&x.querySelector('h3').textContent==='Full table'), mds=[...card.children].filter(x=>x.tagName==='DETAILS');
+          if(mds.length!==per.length)fullBad++;
+          mds.forEach((el,i)=>{const m=per[i]; fullN++; if(squash(el.querySelector(':scope > summary').textContent)!==m.lord+' '+span(m,m))fullBad++;
+            [...el.children].filter(x=>x.tagName==='DETAILS').forEach((ae,j)=>{const a=m.ads[j]; fullN++; if(!squash(ae.querySelector(':scope > summary').textContent).endsWith(span(a,a)))fullBad++;
+              [...ae.querySelectorAll('tr')].forEach((tr,k)=>{const p=a.pds[k]; fullN++; const td=tr.querySelectorAll('td'); if(td[0].textContent!==m.lord+'–'+a.lord+'–'+p.lord||squash(td[1].textContent)!==span(p,p))fullBad++})});
+            if(dvStamp(m.ads[0].start,off)!==dvStamp(m.start,off)||m.ads.some(a=>dvStamp(a.pds[0].start,off)!==dvStamp(a.start,off)))chainBad++});
+          const d=dashaAt({dasha:per},V.dsms), tb=[...doc.querySelectorAll('table')].find(x=>/Begins \(date and time\)/.test(x.textContent)), rows=[...tb.querySelectorAll('tr')].slice(1);
+          [d.r.md,d.r.ad,d.r.pd].forEach((o,k)=>{const td=rows[k].querySelectorAll('td'); if(td[1].textContent!==o.lord||squash(td[2].textContent)!==dvStamp(o.start,off)||squash(td[3].textContent)!==dvStamp(o.end,off))runBad++});
+          if(v[0]==='janma'&&bi===0){onHas=/\d\d:\d\d/.test(h)&&h.includes(dvZone(off)); V.dtop='vim'; V.dvar='janma'; offHas=/\d{4}-\d\d-\d\d \d\d:\d\d/.test(vDasha()); V.dtop='vpc'}
+        });
+        /* the same year length on the Dasha Pravesh side gives the same beginning moments */
+        const a=dpaChart(ch,'mean'), T=dpaTree(ch,a.ch,365.25), per=dvDashas(getC(ch),'janma');
+        T.list.forEach((m,i)=>m.sub.forEach((s,j)=>s.sub.forEach((q,k)=>{dpN++; if(dpaStamp(q.start,off)!==dvStamp(per[i].ads[j].pds[k].start,off))dpBad++})));
+        if(bi===0){V.vpvar='janma'; V.dsms=getC(ch).ms+86400000; after1=vVimPravesh(); V.dsms=Date.UTC(2026,10,26,12,0); before1=vVimPravesh()}
+      }finally{S.charts.splice(S.charts.indexOf(ch),1)}
+    });
+  }finally{
+    S.ui=keepP; [V.chartId,V.dtop,V.dsms,V.vpvar]=keepS2; V.dvar=keepD; V.dtop=keepTop; V.vpvar=keepVp;
+  }
+  t('Date and time are given on the horoscope\'s clock, including a date that moves to the next or previous day','2026-01-02 01:30|2025-12-31 21:15|2026-06-30 23:59|2027-01-01 00:00',stampOk);
+  t('The 12-hour time preference is followed','true',/^2026-01-02 1:30 am$/.test(ampm));
+  t('Full table: every Mahadasha, Antardasha and Pratyantardasha shows its own beginning and ending date and time (two births, five variations)','true,0',(fullN>=17000)+','+fullBad);
+  t('The first Antardasha begins at the same moment as its Mahadasha, and the first Pratyantardasha with its Antardasha',0,chainBad);
+  t('Running periods show the right lords with their beginning and ending date and time',0,runBad);
+  t('With the same year length, all Pratyantardasha beginnings equal the Dasha Pravesh calculation (made by the package code)','true,0',(dpN>=1600)+','+dpBad);
+  t('The new submenu shows times with the time zone named; the original Vimshottari tab shows dates only','true,false',onHas+','+offHas);
+  t('A period that began before the birth is marked','true,false',[after1.includes('>began before birth</span>'),before1.includes('>began before birth</span>')].join());
+  return R;
+}
+
+/* ============ DASHA › VIMSHOTTARI PRAVESH ============
+   A copy of the Vimshottari screen with the beginning date AND time of every period, plus two charts:
+   left  – the natal chart (D1) and the natal planetary details;
+   right – the Ascendant of the moment the chosen period begins, the NATAL planets kept in their natal signs
+           (so the houses change with the new Ascendant), and the transit planets of that moment in a second colour.
+   The Dasha lord's sign dignity is the natal one and does not change; only houses, rulership and aspects
+   are counted again from the Pravesh Ascendant. Transit facts are kept in their own table.
+   Calculation only: no interpretation is made here. */
+const VP_LV=['Mahadasha','Antardasha','Pratyantardasha'];
+const VP_YEARS=[[365.25636,'Sidereal'],[365.25,'Julian'],[365.2422,'Tropical'],[365,'Civil'],[360,'Savana']];
+const vpHouse=(sign,lagna)=>((sign-lagna+12)%12)+1;
+const vpRules=(p,lagna)=>[1,2,3,4,5,6,7,8,9,10,11,12].filter(h=>LORD[(lagna+h-1)%12]===p);
+const vpAspects=(p,house)=>(ASPECTS[p]||[7]).map(k=>((house-1+k-1)%12)+1).sort((a,b)=>a-b);
+const vpAbbr=(p,x)=>AB[p]+(x.retro&&p!=='Rahu'&&p!=='Ketu'?'ʳ':'');
+
+/* short dignity marks for the NATAL planets in the right-hand chart; the full words are in the table below it */
+const VP_MARK={exalted:'↑',debilitated:'↓',moolatrikona:'◆',own:'●'};
+const vpDig=(C,p)=>psDig(C,p,C.P[p].sign,C.P[p].deg);
+const vpNatalLabel=(C,p)=>vpAbbr(p,C.P[p])+(VP_MARK[vpDig(C,p)]||'');
+
+/* the sky at a moment, at the birth place, with the horoscope's own settings */
+function vpMoment(c,ms,off){
+  const local=ms+off*3600000, iso=new Date(local).toISOString();
+  return getC(Object.assign({},c,{date:iso.slice(0,10),time:iso.slice(11,16),sec:(((local%60000)+60000)%60000)/1000,tz:off,dst:0}));
+}
+
+/* which period is shown. Without a choice, the running one is used. */
+const vpKey=()=>[V.chartId,dvKey(),V.dsms].join('|');
+function vpSelect(per){
+  const level=[1,2,3].includes(V.vplv)?V.vplv:0, s=V.vps&&V.vps.key===vpKey()?V.vps:{};
+  const find=list=>list.findIndex(x=>V.dsms>=x.start&&V.dsms<x.end);
+  const use=(list,i)=>Number.isInteger(i)&&list[i]?i:Math.max(0,find(list));
+  const m=use(per,s.m), a=use(per[m].ads,s.a), p=use(per[m].ads[a].pds,s.p);
+  const chain=[per[m],per[m].ads[a],per[m].ads[a].pds[p]].slice(0,level||3);
+  return {level,m,a,p,chain,node:chain[chain.length-1]};
+}
+function vpPick(which,value){
+  const per=dvDashas(getC(curChart()),dvKey()), n=vpSelect(per), next={key:vpKey(),m:n.m,a:n.a,p:n.p};
+  next[which]=+value; if(which==='m'){next.a=null;next.p=null} if(which==='a')next.p=null;
+  V.vps=next;
+  if([1,2,3].includes(V.vplv))V.vplv={m:1,a:2,p:3}[which];   /* in the one-chart view, show the chart just chosen */
+  render();
+}
+function vpLevel(v){V.vplv=+v;render()}
+
+/* right-hand chart: natal planets in the normal colour, transit planets on their own lines in orange.
+   The line spacing and letter size shrink when one sign holds many planets. */
+/* a dignity mark goes in its own piece of text, so that the planet's short name is still translated */
+const vpSplitMark=s=>s.replace(/([↑↓◆●])<\/tspan>/g,'</tspan><tspan translate="no">$1</tspan>');
+function vpChartSVG(natal,transit,lagnaSign,title,north){
+  const block=(sg,cx,mid,per,room,size)=>{
+    const lines=chunk(natal[sg],per).map(l=>[0,l]).concat(chunk(transit[sg],per).map(l=>[1,l]));
+    if(!lines.length)return '';
+    const gap=Math.min(17,room/Math.max(1,lines.length-1)), f=Math.max(9,Math.min(size,gap*0.98)), top=mid-(lines.length-1)*gap/2+f*0.35;
+    return lines.map(([tr,l],k)=>`<text x="${cx}" y="${(top+k*gap).toFixed(1)}" font-size="${f.toFixed(1)}" text-anchor="middle">${vpSplitMark(lineSVG(l.map(x=>(tr?'~':'')+x)))}</text>`).join('');
+  };
+  let s=`<svg viewBox="0 0 400 400" width="100%" style="max-width:420px" role="img" aria-label="Dasha Pravesh chart">`;
+  if(north){
+    const ctr=[[200,100],[100,36],[38,100],[100,200],[38,300],[100,364],[200,300],[300,364],[362,300],[300,200],[362,100],[300,36]];
+    s+=`<rect x="0" y="0" width="400" height="400" class="ln"/><path d="M0 0L400 400M400 0L0 400M200 0L400 200L200 400L0 200Z" class="ln"/>`;
+    for(let h=0;h<12;h++){
+      const sg=(lagnaSign+h)%12, diamond=[0,3,6,9].includes(h), flat=[1,5,7,11].includes(h);
+      s+=`<text x="${NPOS[h][0]}" y="${NPOS[h][1]}" font-size="15" text-anchor="middle" class="sm">${sg+1}</text>`;
+      s+=block(sg,ctr[h][0],ctr[h][1]-(diamond?4:0),diamond||flat?3:2,diamond?80:flat?48:96,diamond?15:flat?14:12.5);
+    }
+  }else{
+    const pos=[[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0],[2,0],[1,0],[0,0]];
+    for(let i=0;i<12;i++){
+      const [r,c]=pos[i], x=c*100, y=r*100;
+      s+=`<rect x="${x}" y="${y}" width="100" height="100" class="ln ${i===lagnaSign?'lag':''}"/>`;
+      s+=`<text x="${x+5}" y="${y+15}" font-size="13" class="sm">${SABBR[i]}</text>`;
+      s+=block(i,x+50,y+58,3,66,15.5);
+    }
+    s+=title.map((t,k)=>`<text x="200" y="${190+k*20}" font-size="14" text-anchor="middle" font-weight="600">${esc(t)}</text>`).join('');
+  }
+  return s+'</svg>';
+}
+function vpItems(CN,M){
+  const natal=Array.from({length:12},()=>[]), transit=Array.from({length:12},()=>[]);
+  natal[M.lagna].push('As');
+  PLANETS.forEach(p=>{natal[CN.P[p].sign].push(vpNatalLabel(CN,p));transit[M.P[p].sign].push(vpAbbr(p,M.P[p]))});
+  return {natal,transit};
+}
+
+const vpTable=(head,rows)=>`<div style="overflow-x:auto"><table><tr>${head.map(h=>`<th><span>${h}</span></th>`).join('')}</tr>${rows}</table></div>`;
+const vpDigSpan=d=>d==='node'?'<span>no sign dignity applied (node)</span>':`<b style="color:var(--${['exalted','moolatrikona','own','great friend','friend'].includes(d)?'ok':['debilitated','enemy','great enemy'].includes(d)?'bad':'mute'})">${d}</b>`;
+
+/* natal planetary details (left, under the natal chart) */
+function vpNatalTable(C){
+  const nl=360/27, ascNak=Math.floor(C.ascLon/nl), ascPada=Math.floor((C.ascLon%nl)/(nl/4))+1;
+  const rows=`<tr><td><b>Lagna</b></td><td>${SIGNS[C.lagna]}</td><td translate="no">${dms(C.ascLon%30)}</td><td><span>${NAKS[ascNak]}</span>-${ascPada}</td><td>1</td><td>–</td></tr>`+
+    PLANETS.map(p=>{const x=C.P[p];return `<tr><td><b>${p}</b>${x.retro&&!dpaIsNode(p)?' (R)':''}</td><td>${SIGNS[x.sign]}</td><td translate="no">${dms(x.deg)}</td><td><span>${NAKS[x.nak]}</span>-${x.pada}</td><td>${x.rhouse}</td><td>${vpDigSpan(psDig(C,p,x.sign,x.deg))}</td></tr>`}).join('');
+  return vpTable(['Planet','Sign','Degree','Nakshatra-pada','House','Dignity'],rows);
+}
+
+/* one Dasha lord: natal sign and dignity stay; house, rulership and aspects counted from both Ascendants */
+function vpLordTable(C,heads,lord,level){ /* heads: [heading, Ascendant sign] for the natal chart and each Pravesh chart */
+  const x=C.P[lord], disp=LORD[x.sign], cols=heads.map(h=>h[1]);
+  const both=(label,f)=>`<tr><td><span>${label}</span></td>${cols.map(l=>`<td>${f(l)}</td>`).join('')}</tr>`;
+  const same=(label,v)=>`<tr><td><span>${label}</span></td><td colspan="${cols.length}">${v}</td></tr>`;
+  const place=l=>{const h=vpHouse(x.sign,l);return `<b>${h}</b> · <span>${psHType(h)}</span>`};
+  return `<div data-vp-lord="${lord}"><h4 style="margin:12px 0 4px"><span>${level} lord</span>: <b>${lord}</b></h4><div style="overflow-x:auto"><table>
+    <tr><th></th>${heads.map(h=>`<th><span>${h[0]}</span> (<span>${SIGNS[h[1]]}</span>)</th>`).join('')}</tr>
+    ${same('Natal sign (does not change)',`<span>${SIGNS[x.sign]}</span> <span translate="no">${dms(x.deg)}</span>`)}
+    ${same('Dignity in the natal sign (does not change)',vpDigSpan(psDig(C,lord,x.sign,x.deg)))}
+    ${both('House occupied',place)}
+    ${both('Houses ruled',l=>vpRules(lord,l).join(', ')||'–')}
+    ${both('Houses aspected',l=>vpAspects(lord,vpHouse(x.sign,l)).join(', '))}
+    ${both('Sign lord and its house',l=>disp===lord?'<span>in its own sign</span>':`<span>${disp}</span> · ${vpHouse(C.P[disp].sign,l)}`)}
+  </table></div></div>`;
+}
+
+/* all nine natal planets as they stand in the Dasha Pravesh chart: sign dignity is the natal one,
+   houses and rulership are counted from the Pravesh Ascendant */
+function vpAllTable(C,M,lords){
+  const rows=PLANETS.map(p=>{const x=C.P[p], h=vpHouse(x.sign,M.lagna), dg=vpDig(C,p);
+    return `<tr${lords.includes(p)?' data-vp-isLord="1" style="background:var(--acc2)"':''}><td><b>${p}</b>${x.retro&&!dpaIsNode(p)?' (R)':''}</td><td>${SIGNS[x.sign]}</td><td>${VP_MARK[dg]?`<span translate="no">${VP_MARK[dg]}</span> `:''}${vpDigSpan(dg)}</td><td>${x.rhouse}</td><td><b>${h}</b> · <span>${psHType(h)}</span></td><td>${vpRules(p,M.lagna).join(', ')||'–'}</td></tr>`}).join('');
+  return `<div data-vp="all"><h3>Dignity of all natal planets in the Dasha Pravesh chart</h3>${vpTable(['Planet','Natal sign','Dignity (does not change)','House from natal Lagna','House from Pravesh Lagna','Houses ruled from Pravesh Lagna'],rows)}
+    <p class="mute" style="margin:4px 0 0"><span>Highlighted rows: the Dasha lord or lords of this period.</span></p></div>`;
+}
+
+/* how firm the Pravesh Ascendant is: how little birth-time error would move it to another sign */
+function vpFirm(c,C,M,key){
+  const speed=Math.abs(dpaAscSpeed(c.lat,c.lon,M.ms)), d=M.ascLon%30, minutes=Math.min(d,30-d)*60/speed;
+  const shift=dvSense(c,C,key).perMinute*24; /* minutes the beginning moves for one second of birth-time error */
+  return {minutes,shift,seconds:minutes/shift};
+}
+function vpYearRows(c,C,start,off){
+  const now=PF().yearLen||365.25, list=VP_YEARS.slice();
+  if(!list.some(y=>Math.abs(y[0]-now)<1e-9))list.unshift([now,'In use']);
+  return list.map(([y,n])=>{const ms=C.ms+(start-C.ms)*y/now, M=vpMoment(c,ms,off);return {y,n,ms,lagna:M.lagna,deg:M.ascLon%30,used:Math.abs(y-now)<1e-9}});
+}
+
+const VP_CHART=['Mahadasha chart','Antardasha chart','Pratyantardasha chart'];
+const VP_MODES=[[0,'All three together'],[1,'Mahadasha only'],[2,'Antardasha only'],[3,'Pratyantardasha only']];
+const VP_BOARD='display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(340px,calc(50% - 14px))),1fr))';
+const vpBegins=(node,M,off)=>`<p style="margin:6px 0"><span>Period begins</span>: <b translate="no">${dvStamp(node.start,off)}</b> <span class="mute" translate="no">(${dvZone(off)})</span><br>
+  <span>Pravesh Lagna</span>: <b>${SIGNS[M.lagna]}</b> <span translate="no">${dms(M.ascLon%30)}</span> · <span>calculated for the birth place</span></p>`;
+const vpBeforeBirth=(C,node)=>node.start<C.ms?`<p style="color:#c0392b;font-weight:700;margin:4px 0"><span>${node.end<=C.ms?'This period ended before the birth.':'This period began before the birth.'}</span> <span>The chart shows the sky of a moment before the person was born.</span></p>`:'';
+const vpLegend=()=>`<p style="margin:4px 0"><b><span>Normal colour: natal planets in their natal signs</span></b><br><b style="color:#d2561a"><span>Orange: transit planets at the moment the period begins</span></b><br><span class="mute"><span>As = Pravesh Ascendant. ʳ = retrograde.</span><br><span>Marks on natal planets: ↑ exalted, ↓ debilitated, ◆ moolatrikona, ● own sign. For other dignities see the table below.</span></span></p>`;
+const vpSecText=firm=>firm.seconds<0.1?'< 0.1':'≈ '+(firm.seconds<10?firm.seconds.toFixed(1):Math.round(firm.seconds));
+const vpWarnHead=firm=>`<b style="color:#c0392b"><span>The Pravesh Lagna is very sensitive to the birth time.</span></b><br>
+  <span>One second of birth-time error moves this beginning by about</span> <b translate="no">${Math.round(firm.shift)}</b> <span>minutes.</span><br>`;
+const vpSecLine=firm=>`<span>Birth-time difference that can change this Pravesh Lagna sign (in seconds)</span>: <b translate="no">${vpSecText(firm)}</b>`;
+const VP_STUDY='<span class="mute"><span>Birth times are rarely known to the second, so read the houses from this Lagna only as a study view.</span></span>';
+const vpYearBox=(yr,off)=>`<details style="margin-top:6px"><summary><span>The same beginning with other year lengths</span></summary>${vpTable(['Year length (days)','Period begins','Pravesh Lagna'],yr.map(r=>`<tr${r.used?' style="font-weight:700"':''}><td translate="no">${r.y}</td><td translate="no">${dvStamp(r.ms,off)}</td><td><span>${SIGNS[r.lagna]}</span> <span translate="no">${dms(r.deg)}</span></td></tr>`).join(''))}<p class="mute" style="margin:4px 0 0"><span>Bold: the year length in use now.</span></p></details>`;
+const VP_CONV='<p class="mute" style="margin:6px 0 0"><span>Houses are counted sign to sign. Dignity and aspects follow the usual AppstroSutras convention (Rahu and Ketu: 5th, 7th and 9th).</span></p>';
+const VP_LORDNOTE='<p class="mute" style="margin:0"><span>The lord stays in its natal sign, so its sign dignity is the same. Houses, rulership and aspects are counted again from the Pravesh Lagna.</span></p>';
+
+/* the three period drop-downs and the choice of which charts to show */
+function vpChooser(C,per,sel,off){
+  const pick=(label,which,list,cur)=>`<span><b>${label}</b> <select aria-label="Pravesh ${label}" onchange="vpPick('${which}',this.value)">${opt(list.map((x,i)=>[i,x.lord+' · '+dvStamp(x.start,off)+(x.start<C.ms?' *':'')]),cur)}</select></span>`;
+  return `<div class="card" data-vp="chooser"><h3 style="margin-top:0">Period for the Pravesh chart</h3>
+    <div class="row" style="flex-wrap:wrap;gap:10px">${pick('Mahadasha','m',per,sel.m)}${pick('Antardasha','a',per[sel.m].ads,sel.a)}${pick('Pratyantardasha','p',per[sel.m].ads[sel.a].pds,sel.p)}</div>
+    <div class="row" style="flex-wrap:wrap;gap:10px;margin-top:8px"><span><b>Charts to show</b> <select aria-label="Pravesh level" onchange="vpLevel(this.value)">${opt(VP_MODES,sel.level)}</select></span></div>
+    <p class="mute" style="margin:6px 0 0"><span>At first the running periods are chosen. Each chart is made for the moment its own period begins. A star * marks a period that began before birth.</span></p></div>`;
+}
+function vpNatalCard(C,north,withTable){
+  return `<div class="card" style="min-width:0" data-vp="left"><div class="row"><h3 style="margin:0">Natal chart</h3>${styleBtns()}</div>
+    <p class="mute" style="margin:4px 0"><span>Natal Lagna</span>: <b>${SIGNS[C.lagna]}</b> <span translate="no">${dms(C.ascLon%30)}</span></p>
+    ${(north?northSVG:southSVG)(chartItems(C,'D1'),C.lagna,north?'':'Natal D1')}
+    ${withTable?`<h3>Natal planetary details</h3>${vpNatalTable(C)}`:''}</div>`;
+}
+
+/* one chart view: natal chart and details on the left, the chosen Pravesh chart and details on the right */
+function vpOneView(c,C,sel,off){
+  const key=dvKey(), node=sel.node, M=vpMoment(c,node.start,off), it=vpItems(C,M), north=V.style==='north';
+  const names=sel.chain.map(x=>x.lord).join('–'), level=VP_LV[sel.level-1], firm=vpFirm(c,C,M,key), yr=vpYearRows(c,C,node.start,off);
+  const right=`<div class="card" style="min-width:0" data-vp="right"><h3 style="margin:0"><span>Dasha Pravesh chart</span> – <span>${level}</span> <b>${names}</b></h3>
+    ${vpBegins(node,M,off)}${vpBeforeBirth(C,node)}
+    ${vpChartSVG(it.natal,it.transit,M.lagna,[names],north)}${vpLegend()}
+    <div style="border:1px solid #c0392b;border-radius:8px;padding:8px;margin:8px 0" data-vp="firm">${vpWarnHead(firm)}${vpSecLine(firm)}<br>${VP_STUDY}${vpYearBox(yr,off)}</div>
+    <h3>Dignity of the Dasha lord with the Pravesh Lagna</h3>${VP_LORDNOTE}
+    ${sel.chain.map((x,i)=>vpLordTable(C,[['From natal Lagna',C.lagna],['From Pravesh Lagna',M.lagna]],x.lord,VP_LV[i])).join('')}
+    ${vpAllTable(C,M,sel.chain.map(x=>x.lord))}${VP_CONV}
+    <details style="margin-top:10px" data-vp="transit"><summary><b><span>Transit planets at that moment (kept separate from natal dignity)</span></b></summary>${vpTable(['Planet','Transit sign','Degree','Nakshatra-pada','House from Pravesh Lagna','House from natal Lagna'],
+      PLANETS.map(p=>{const t=M.P[p];return `<tr><td><b>${p}</b>${t.retro&&!dpaIsNode(p)?' (R)':''}</td><td>${SIGNS[t.sign]}</td><td translate="no">${dms(t.deg)}</td><td><span>${NAKS[t.nak]}</span>-${t.pada}</td><td>${vpHouse(t.sign,M.lagna)}</td><td>${vpHouse(t.sign,C.lagna)}</td></tr>`}).join(''))}</details></div>`;
+  return `<div class="grid g2" style="align-items:start">${vpNatalCard(C,north,true)}${right}</div>`;
+}
+
+/* all natal planets, with their houses in the three Pravesh charts side by side */
+function vpAllThree(C,Ms,lords){
+  const rows=PLANETS.map(p=>{const x=C.P[p], dg=vpDig(C,p);
+    const cell=M=>{const h=vpHouse(x.sign,M.lagna);return `<td><b>${h}</b> · <span>${psHType(h)}</span><br><span class="mute"><span>Houses ruled</span>: ${vpRules(p,M.lagna).join(', ')||'–'}</span></td>`};
+    return `<tr${lords.includes(p)?' data-vp-isLord="1" style="background:var(--acc2)"':''}><td><b>${p}</b>${x.retro&&!dpaIsNode(p)?' (R)':''}</td><td>${SIGNS[x.sign]}</td><td>${VP_MARK[dg]?`<span translate="no">${VP_MARK[dg]}</span> `:''}${vpDigSpan(dg)}</td><td>${x.rhouse}</td>${Ms.map(cell).join('')}</tr>`}).join('');
+  return `<div class="card" data-vp="all3"><h3 style="margin-top:0">Dignity of all natal planets in the three Pravesh charts</h3>${vpTable(['Planet','Natal sign','Dignity (does not change)','House from natal Lagna'].concat(VP_CHART),rows)}
+    <p class="mute" style="margin:4px 0 0"><span>Highlighted rows: the Dasha lord or lords of this period.</span></p>${VP_CONV}</div>`;
+}
+function vpTransitThree(C,Ms){
+  const rows=PLANETS.map(p=>`<tr><td><b>${p}</b></td>${Ms.map(M=>{const t=M.P[p];return `<td><b>${SIGNS[t.sign]}</b> <span translate="no">${dms(t.deg)}</span>${t.retro&&!dpaIsNode(p)?' (R)':''}<br><span class="mute"><span>House from Pravesh Lagna</span>: ${vpHouse(t.sign,M.lagna)}<br><span>House from natal Lagna</span>: ${vpHouse(t.sign,C.lagna)}</span></td>`}).join('')}</tr>`).join('');
+  return `<div class="card"><details data-vp="transit3"><summary><b><span>Transit planets at the three beginning moments (kept separate from natal dignity)</span></b></summary>${vpTable(['Planet'].concat(VP_CHART),rows)}</details></div>`;
+}
+
+/* all three together: natal chart first (left), then the three Pravesh charts */
+function vpThreeView(c,C,sel,off){
+  const key=dvKey(), north=V.style==='north', Ms=sel.chain.map(x=>vpMoment(c,x.start,off)), lords=sel.chain.map(x=>x.lord);
+  const firms=Ms.map(M=>vpFirm(c,C,M,key));
+  const cards=sel.chain.map((node,i)=>{
+    const M=Ms[i], it=vpItems(C,M), names=lords.slice(0,i+1).join('–');
+    const twin=i&&Math.abs(node.start-sel.chain[i-1].start)<1000;
+    return `<div class="card" style="min-width:0" data-vp-chart="${i+1}"><h3 style="margin:0"><span>${VP_LV[i]} Pravesh</span> – <b>${names}</b></h3>
+      ${vpBegins(node,M,off)}${vpBeforeBirth(C,node)}
+      ${twin?`<p class="mute" style="margin:4px 0"><span>${i===1?'Same moment as the Mahadasha, so the chart is the same.':'Same moment as the Antardasha, so the chart is the same.'}</span></p>`:''}
+      ${vpChartSVG(it.natal,it.transit,M.lagna,[names],north)}
+      <p style="margin:6px 0 0;color:#c0392b">${vpSecLine(firms[i])}</p>${vpYearBox(vpYearRows(c,C,node.start,off),off)}</div>`}).join('');
+  const heads=[['From natal Lagna',C.lagna]].concat(Ms.map((M,i)=>[VP_CHART[i],M.lagna]));
+  return `<div class="card">${vpLegend()}<div style="border:1px solid #c0392b;border-radius:8px;padding:8px" data-vp="firm">${vpWarnHead(firms[0])}${VP_STUDY}</div></div>
+    <div style="${VP_BOARD}" data-vp="board">${vpNatalCard(C,north,false)}${cards}</div>
+    <div class="grid g2" style="align-items:start"><div class="card" style="min-width:0" data-vp="natal-table"><h3 style="margin-top:0">Natal planetary details</h3>${vpNatalTable(C)}</div>
+      <div class="card" style="min-width:0" data-vp="lords"><h3 style="margin-top:0">Dignity of the Dasha lords in the three Pravesh charts</h3>${VP_LORDNOTE}
+      ${lords.map((l,i)=>vpLordTable(C,heads,l,VP_LV[i])).join('')}</div></div>
+    ${vpAllThree(C,Ms,lords)}${vpTransitThree(C,Ms)}`;
+}
+function vpChartCards(c,C,CV,off){
+  const per=CV.dasha, sel=vpSelect(per);
+  return vpChooser(C,per,sel,off)+(sel.level?vpOneView(c,C,sel,off):vpThreeView(c,C,sel,off));
+}
+function vVimPravesh(){
+  const c=curChart(); if(!c)return NOCHART;
+  const C=getC(c), ms=V.dsms||(V.dsms=Date.now()), CV=dvChart(C), off=dvOffset(c), when=t=>`<span translate="no">${dvStamp(t,off)}</span>`;
+  if(vrShowing(c))return vrScreen(c,C,CV,off);
+  const repbar=`<div class="card noprint" data-vp="repbar"><div class="row" style="flex-wrap:wrap;gap:10px"><b><span>Report of this page</span></b><button class="pri" onclick="vrOpen()">Open report (edit, save, print, Word, PDF)</button><span class="mute"><span>Saved reports</span>: ${vrList(c).length}</span></div></div>`;
+  const bar=`<div class="card"><div class="row"><h2 style="margin:0">Dashas</h2>${chartSel(c)}<span class="mute" style="margin-left:auto">As on date: <input type="date" value="${isoD(ms)}" onchange="setDs(this.value)"></span></div>
+   <div class="row" style="margin-top:8px"><b style="color:var(--acc)">Dasha</b><span class="mute">›</span><button onclick="V.dtop='vim';render()">Vimshottari</button><button class="on" onclick="V.dtop='vpc';render()">Vimshottari Pravesh</button><button onclick="V.dtop='other';render()">Yogini · Narayana · Chara · Kalachakra</button><button onclick="V.dtop='dpv';render()">Dasha Pravesh</button></div></div>`;
+  const notes=`<div class="card"><p class="mute" style="margin:0"><span>Dates and times are in the horoscope's time zone, without daylight saving:</span> <b translate="no">${dvZone(off)}</b></p>
+    <p class="mute" style="margin:6px 0 0"><span>The time is calculated, not proven accurate. See the birth-time effect in the box above.</span> <span>Running periods are shown as at</span> <b translate="no">${dvStamp(ms,off)}</b></p></div>`;
+  return `${bar}${repbar}${dvHead(c,C)}${notes}<div class="card"><h3>${dvTitle()} – on ${fd(ms+off*3600000)}</h3>${dvNowTimes(CV,ms,off)}</div>
+     ${vpChartCards(c,C,CV,off)}
+     <div class="card"><h3>Full table</h3>${CV.dasha.map(m=>`<details><summary><b>${m.lord}</b> ${when(m.start)} → ${when(m.end)}</summary>${m.ads.map(a=>`<details style="margin-left:14px"><summary>${m.lord}–${a.lord} &nbsp;<span class="mute">${when(a.start)} → ${when(a.end)}</span></summary><table>${a.pds.map(p=>`<tr><td>${m.lord}–${a.lord}–${p.lord}</td><td>${when(p.start)} → ${when(p.end)}</td></tr>`).join('')}</table></details>`).join('')}</details>`).join('')}</div>`;
+}
+addTr([['Vimshottari Pravesh','विंशोत्तरी प्रवेश','વિંશોત્તરી પ્રવેશ']]);
+addTrX([
+ ['Dignity of all natal planets in the Dasha Pravesh chart','दशा प्रवेश कुंडली में सभी जन्म ग्रहों की स्थिति','દશા પ્રવેશ કુંડળીમાં બધા જન્મ ગ્રહોની સ્થિતિ'],
+ ['Natal sign','जन्म राशि','જન્મ રાશિ'],
+ ['Dignity (does not change)','राशि-बल (बदलता नहीं)','રાશિ-બળ (બદલાતું નથી)'],
+ ['Houses ruled from Pravesh Lagna','प्रवेश लग्न से स्वामित्व के भाव','પ્રવેશ લગ્નથી સ્વામિત્વના ભાવ'],
+ ['Highlighted rows: the Dasha lord or lords of this period.','रंगीन पंक्तियाँ: इस काल के दशा स्वामी।','રંગીન પંક્તિઓ: આ સમયગાળાના દશા સ્વામી.'],
+ ['Marks on natal planets: ↑ exalted, ↓ debilitated, ◆ moolatrikona, ● own sign. For other dignities see the table below.','जन्म ग्रहों पर चिह्न: ↑ उच्च, ↓ नीच, ◆ मूलत्रिकोण, ● स्वराशि। अन्य स्थिति के लिए नीचे की तालिका देखें।','જન્મ ગ્રહો પરનાં ચિહ્ન: ↑ ઉચ્ચ, ↓ નીચ, ◆ મૂલત્રિકોણ, ● સ્વરાશિ. અન્ય સ્થિતિ માટે નીચેનું કોષ્ટક જુઓ.'],
+ ['Period for the Pravesh chart','प्रवेश कुंडली के लिए दशा','પ્રવેશ કુંડળી માટે દશા'],
+ ['Chart for the beginning of','इसके आरंभ की कुंडली','આના આરંભની કુંડળી'],
+ ['At first the running periods are chosen. Each chart is made for the moment its own period begins. A star * marks a period that began before birth.','आरंभ में चालू दशाएँ चुनी जाती हैं। हर कुंडली अपनी दशा के आरंभ क्षण की है। तारा * जन्म से पहले आरंभ हुई दशा बताता है।','શરૂઆતમાં ચાલુ દશાઓ પસંદ થાય છે. દરેક કુંડળી પોતાની દશાના આરંભની ક્ષણની છે. તારો * જન્મ પહેલાં શરૂ થયેલી દશા બતાવે છે.'],
+ ['Charts to show','कौन सी कुंडलियाँ दिखाएँ','કઈ કુંડળીઓ બતાવવી'],
+ ['All three together','तीनों एक साथ','ત્રણેય એકસાથે'],
+ ['Mahadasha only','केवल महादशा','ફક્ત મહાદશા'],
+ ['Antardasha only','केवल अंतर्दशा','ફક્ત અંતર્દશા'],
+ ['Pratyantardasha only','केवल प्रत्यंतर दशा','ફક્ત પ્રત્યંતર દશા'],
+ ['Mahadasha chart','महादशा कुंडली','મહાદશા કુંડળી'],
+ ['Antardasha chart','अंतर्दशा कुंडली','અંતર્દશા કુંડળી'],
+ ['Pratyantardasha chart','प्रत्यंतर दशा कुंडली','પ્રત્યંતર દશા કુંડળી'],
+ ['Mahadasha Pravesh','महादशा प्रवेश','મહાદશા પ્રવેશ'],
+ ['Antardasha Pravesh','अंतर्दशा प्रवेश','અંતર્દશા પ્રવેશ'],
+ ['Pratyantardasha Pravesh','प्रत्यंतर दशा प्रवेश','પ્રત્યંતર દશા પ્રવેશ'],
+ ['Same moment as the Mahadasha, so the chart is the same.','महादशा वाला ही क्षण है, इसलिए कुंडली वही है।','મહાદશા વાળી જ ક્ષણ છે, તેથી કુંડળી એ જ છે.'],
+ ['Same moment as the Antardasha, so the chart is the same.','अंतर्दशा वाला ही क्षण है, इसलिए कुंडली वही है।','અંતર્દશા વાળી જ ક્ષણ છે, તેથી કુંડળી એ જ છે.'],
+ ['Dignity of the Dasha lords in the three Pravesh charts','तीनों प्रवेश कुंडलियों में दशा स्वामियों की स्थिति','ત્રણેય પ્રવેશ કુંડળીઓમાં દશા સ્વામીઓની સ્થિતિ'],
+ ['Transit planets at the three beginning moments (kept separate from natal dignity)','तीनों आरंभ क्षणों के गोचर ग्रह (जन्म बल से अलग)','ત્રણેય આરંભ ક્ષણોના ગોચર ગ્રહો (જન્મ બળથી અલગ)'],
+ ['Dignity of all natal planets in the three Pravesh charts','तीनों प्रवेश कुंडलियों में सभी जन्म ग्रहों की स्थिति','ત્રણેય પ્રવેશ કુંડળીઓમાં બધા જન્મ ગ્રહોની સ્થિતિ'],
+ ['Natal chart','जन्म कुंडली','જન્મ કુંડળી'],
+ ['Natal planetary details','जन्म ग्रह विवरण','જન્મ ગ્રહ વિગત'],
+ ['Natal Lagna','जन्म लग्न','જન્મ લગ્ન'],
+ ['Dasha Pravesh chart','दशा प्रवेश कुंडली','દશા પ્રવેશ કુંડળી'],
+ ['Period begins','दशा आरंभ','દશા આરંભ'],
+ ['Pravesh Lagna','प्रवेश लग्न','પ્રવેશ લગ્ન'],
+ ['calculated for the birth place','जन्म स्थान के लिए गणना','જન્મ સ્થળ માટે ગણતરી'],
+ ['This period ended before the birth.','यह दशा जन्म से पहले समाप्त हो गई थी।','આ દશા જન્મ પહેલાં પૂરી થઈ ગઈ હતી.'],
+ ['This period began before the birth.','यह दशा जन्म से पहले आरंभ हुई थी।','આ દશા જન્મ પહેલાં શરૂ થઈ હતી.'],
+ ['The chart shows the sky of a moment before the person was born.','यह कुंडली जातक के जन्म से पहले के क्षण का आकाश दिखाती है।','આ કુંડળી જાતકના જન્મ પહેલાંની ક્ષણનું આકાશ બતાવે છે.'],
+ ['Normal colour: natal planets in their natal signs','सामान्य रंग: जन्म ग्रह अपनी जन्म राशियों में','સામાન્ય રંગ: જન્મ ગ્રહો પોતાની જન્મ રાશિઓમાં'],
+ ['Orange: transit planets at the moment the period begins','नारंगी: दशा आरंभ के क्षण के गोचर ग्रह','નારંગી: દશા આરંભની ક્ષણના ગોચર ગ્રહો'],
+ ['As = Pravesh Ascendant. ʳ = retrograde.','As = प्रवेश लग्न। ʳ = वक्री।','As = પ્રવેશ લગ્ન. ʳ = વક્રી.'],
+ ['The Pravesh Lagna is very sensitive to the birth time.','प्रवेश लग्न जन्म समय पर बहुत अधिक निर्भर है।','પ્રવેશ લગ્ન જન્મ સમય પર ખૂબ આધાર રાખે છે.'],
+ ['One second of birth-time error moves this beginning by about','जन्म समय में एक सेकंड की भूल से यह आरंभ लगभग इतना खिसकता है:','જન્મ સમયમાં એક સેકન્ડની ભૂલથી આ આરંભ આશરે આટલો ખસે છે:'],
+ ['minutes.','मिनट।','મિનિટ.'],
+ ['Birth-time difference that can change this Pravesh Lagna sign (in seconds)','जन्म समय का वह अंतर जो इस प्रवेश लग्न की राशि बदल सकता है (सेकंड में)','જન્મ સમયનો તે તફાવત જે આ પ્રવેશ લગ્નની રાશિ બદલી શકે (સેકન્ડમાં)'],
+ ['Birth times are rarely known to the second, so read the houses from this Lagna only as a study view.','जन्म समय सेकंड तक शायद ही ज्ञात होता है, इसलिए इस लग्न से भावों को केवल अध्ययन के लिए देखें।','જન્મ સમય સેકન્ડ સુધી ભાગ્યે જ જાણીતો હોય છે, તેથી આ લગ્નથી ભાવોને ફક્ત અભ્યાસ માટે જુઓ.'],
+ ['The same beginning with other year lengths','अन्य वर्ष-मान से यही आरंभ','અન્ય વર્ષ-માનથી આ જ આરંભ'],
+ ['Year length (days)','वर्ष-मान (दिन)','વર્ષ-માન (દિવસ)'],
+ ['Bold: the year length in use now.','मोटे अक्षर: अभी प्रयुक्त वर्ष-मान।','ઘાટા અક્ષર: હાલ વપરાતું વર્ષ-માન.'],
+ ['Dignity of the Dasha lord with the Pravesh Lagna','प्रवेश लग्न के साथ दशा स्वामी की स्थिति','પ્રવેશ લગ્ન સાથે દશા સ્વામીની સ્થિતિ'],
+ ['The lord stays in its natal sign, so its sign dignity is the same. Houses, rulership and aspects are counted again from the Pravesh Lagna.','स्वामी अपनी जन्म राशि में ही रहता है, इसलिए राशि-बल वही रहता है। भाव, स्वामित्व और दृष्टि प्रवेश लग्न से दोबारा गिने जाते हैं।','સ્વામી પોતાની જન્મ રાશિમાં જ રહે છે, તેથી રાશિ-બળ એ જ રહે છે. ભાવ, સ્વામિત્વ અને દૃષ્ટિ પ્રવેશ લગ્નથી ફરી ગણાય છે.'],
+ ['Mahadasha lord','महादशा स्वामी','મહાદશા સ્વામી'],
+ ['Antardasha lord','अंतर्दशा स्वामी','અંતર્દશા સ્વામી'],
+ ['Pratyantardasha lord','प्रत्यंतर दशा स्वामी','પ્રત્યંતર દશા સ્વામી'],
+ ['From natal Lagna','जन्म लग्न से','જન્મ લગ્નથી'],
+ ['From Pravesh Lagna','प्रवेश लग्न से','પ્રવેશ લગ્નથી'],
+ ['Natal sign (does not change)','जन्म राशि (बदलती नहीं)','જન્મ રાશિ (બદલાતી નથી)'],
+ ['Dignity in the natal sign (does not change)','जन्म राशि में बल (बदलता नहीं)','જન્મ રાશિમાં બળ (બદલાતું નથી)'],
+ ['House occupied','स्थित भाव','સ્થિત ભાવ'],
+ ['Houses ruled','स्वामित्व के भाव','સ્વામિત્વના ભાવ'],
+ ['Houses aspected','दृष्ट भाव','દૃષ્ટ ભાવ'],
+ ['Sign lord and its house','राशि स्वामी और उसका भाव','રાશિ સ્વામી અને તેનો ભાવ'],
+ ['in its own sign','अपनी राशि में','પોતાની રાશિમાં'],
+ ['no sign dignity applied (node)','राशि-बल लागू नहीं (छाया ग्रह)','રાશિ-બળ લાગુ નથી (છાયા ગ્રહ)'],
+ ['Houses are counted sign to sign. Dignity and aspects follow the usual AppstroSutras convention (Rahu and Ketu: 5th, 7th and 9th).','भाव राशि से राशि गिने गए हैं। बल और दृष्टि AppstroSutras की सामान्य पद्धति से हैं (राहु-केतु: 5, 7 और 9वीं)।','ભાવ રાશિથી રાશિ ગણ્યા છે. બળ અને દૃષ્ટિ AppstroSutras ની સામાન્ય રીત મુજબ છે (રાહુ-કેતુ: 5, 7 અને 9મી).'],
+ ['Transit planets at that moment (kept separate from natal dignity)','उस क्षण के गोचर ग्रह (जन्म बल से अलग)','તે ક્ષણના ગોચર ગ્રહો (જન્મ બળથી અલગ)'],
+ ['Transit sign','गोचर राशि','ગોચર રાશિ'],
+ ['House from Pravesh Lagna','प्रवेश लग्न से भाव','પ્રવેશ લગ્નથી ભાવ'],
+ ['House from natal Lagna','जन्म लग्न से भाव','જન્મ લગ્નથી ભાવ']]);
+
+/* ---------- tests ---------- */
+function vpTests(){
+  const R=[],t=cxT(R);
+  const base={id:'vpT',name:'Check',date:'1980-08-07',time:'10:30',tz:5.5,lat:23.2599,lon:77.4126,place:'test',ay:'lahiri',node:'mean',hs:'whole'};
+  const births=[base,Object.assign({},base,{id:'vpT2',date:'1995-06-15',time:'23:58',sec:47,tz:-5,dst:1,lat:40.7128,lon:-74.006})];
+  const keep=[V.chartId,V.dtop,V.dsms,V.vpvar,V.vplv,V.vps,V.style,V.dvar], keepUi=S.ui;
+  let allBad=0, markBad=0, marks=0, momentBad=0, three=0, threeN=0, asc=0, ascBad=0, natalBad=0, transitBad=0, digBad=0, digN=0, houseBad=0, chartBad=0, broken=0, pickBad=0, firmBad=0, yearBad=0, otherBad=0, diffLagna=0;
+  const txt=h=>h.replace(/<[^>]+>/g,' '), parse=h=>new DOMParser().parseFromString(h,'text/html'), squash=s=>s.replace(/\s+/g,' ').trim();
+  try{
+    S.ui=Object.assign({},keepUi,{pref:Object.assign({},keepUi&&keepUi.pref,{dateFmt:'iso',time12:false,yearLen:365.25})});
+    births.forEach(c=>{
+      S.charts.push(c);
+      try{
+        V.chartId=c.id; V.dtop='vpc'; V.dsms=Date.UTC(2026,10,26,12,0); V.vps=null; V.dvar='janma';
+        const C=getC(c), off=+c.tz;
+        ['janma','lagna','kshema','utpanna','adhana'].forEach(v=>{
+          V.vpvar=v;
+          [1,2,3].forEach(level=>{
+            V.vplv=level; V.style=level===2?'north':'south'; V.vps=null;
+            const per=dvDashas(C,v), sel=vpSelect(per), running=dashaAt({dasha:per},V.dsms);
+            if(sel.chain.map(x=>x.lord).join()!==[running.md,running.ad,running.pd].slice(0,level).join())pickBad++;
+            const M=vpMoment(c,sel.node.start,off);
+            if(Math.abs(M.ms-sel.node.start)>2)momentBad++;
+            /* independent Ascendant from the package's own formula */
+            asc++; /* the package uses its own ayanamsa: compare both as tropical longitudes */
+            const other=DP.ascendant(M.ms,c.lat,c.lon)+Eph.ayanamsa(M.ms); if(Math.abs((((M.ascLon+M.ayan-other)%360+360)%360+180)%360-180)>0.05)ascBad++;
+            const it=vpItems(C,M);
+            PLANETS.forEach(p=>{if(!it.natal[C.P[p].sign].includes(vpNatalLabel(C,p)))natalBad++; if(!it.transit[M.P[p].sign].includes(vpAbbr(p,M.P[p])))transitBad++});
+            if(!it.natal[M.lagna].includes('As')||it.natal.flat().length!==10||it.transit.flat().length!==9)chartBad++;
+            const h=vVimPravesh(), doc=parse(h);
+            if(/undefined|NaN|Invalid Date/.test(txt(h)))broken++;
+            const right=doc.querySelector('[data-vp="right"]'), spans=[...right.querySelectorAll('svg tspan')], orange=spans.filter(x=>x.getAttribute('fill')==='#d2561a').map(x=>x.textContent).sort(), plain=spans.filter(x=>!x.getAttribute('fill')).reduce((a,x)=>{if(x.getAttribute('translate')==='no')a[a.length-1]+=x.textContent;else a.push(x.textContent);return a},[]).sort();
+            if(orange.join()!==it.transit.flat().sort().join()||plain.join()!==it.natal.flat().sort().join())chartBad++;
+            const lords=[...right.querySelectorAll('[data-vp-lord]')];
+            if(lords.map(x=>x.getAttribute('data-vp-lord')).join()!==sel.chain.map(x=>x.lord).join())digBad++;
+            lords.forEach((el,i)=>{
+              const lord=sel.chain[i].lord, x=C.P[lord], rows=[...el.querySelectorAll('tr')], cell=(r,k)=>squash(rows[r].querySelectorAll('td')[k].textContent), dg=psDig(C,lord,x.sign,x.deg);
+              digN++;
+              if(cell(1,1)!==SIGNS[x.sign]+' '+dms(x.deg))digBad++;
+              if(cell(2,1)!==(dg==='node'?'no sign dignity applied (node)':dg))digBad++;
+              [[C.lagna,1],[M.lagna,2]].forEach(([l,k])=>{const hs=((x.sign-l+12)%12)+1;
+                if(cell(3,k)!==hs+' · '+psHType(hs))houseBad++;
+                if(cell(4,k)!==([1,2,3,4,5,6,7,8,9,10,11,12].filter(n=>LORD[(l+n-1)%12]===lord).join(', ')||'–'))houseBad++;
+                if(cell(5,k)!==(ASPECTS[lord]||[7]).map(n=>((hs+n-2)%12)+1).sort((a,b)=>a-b).join(', '))houseBad++});
+            });
+            /* all nine natal planets in the Dasha Pravesh chart */
+            const allRows=[...doc.querySelectorAll('[data-vp="all"] tr')].slice(1), leftRows=[...doc.querySelectorAll('[data-vp="left"] table tr')].slice(2), lordSet=new Set(sel.chain.map(x=>x.lord));
+            if(allRows.length!==9)allBad++;
+            allRows.forEach((r,i)=>{const p=PLANETS[i], x=C.P[p], td=r.querySelectorAll('td'), hs=((x.sign-M.lagna+12)%12)+1, dg=psDig(C,p,x.sign,x.deg);
+              if(td[1].textContent!==SIGNS[x.sign]||squash(td[2].textContent).replace(/^[↑↓◆●] /,'')!==squash(leftRows[i].querySelectorAll('td')[5].textContent)||+td[3].textContent!==x.rhouse||squash(td[4].textContent)!==hs+' · '+psHType(hs)||td[5].textContent!==([1,2,3,4,5,6,7,8,9,10,11,12].filter(n=>LORD[(M.lagna+n-1)%12]===p).join(', ')||'–')||r.hasAttribute('data-vp-isLord')!==lordSet.has(p))allBad++;
+              /* the marks, checked against the exaltation, debilitation and own-sign tables */
+              const lab=it.natal[x.sign].find(z=>z.startsWith(AB[p])), mk=(lab.match(/[↑↓◆●]$/)||[''])[0], seven=!dpaIsNode(p);
+              if(mk)marks++;
+              if((mk==='↑')!==(seven&&EXALT[p]===x.sign)||(mk==='↓')!==(seven&&DEBIL[p]===x.sign)||(mk==='◆')!==(dg==='moolatrikona')||(mk==='●')!==(dg==='own'))markBad++;
+            });
+            if(it.transit.flat().some(z=>/[↑↓◆●]/.test(z))||/[↑↓◆●]/.test(chartItems(C,'D1').flat().join()))markBad++;
+            if(M.lagna!==C.lagna)diffLagna++;
+            const tr=[...doc.querySelectorAll('[data-vp="transit"] tr')].slice(1);
+            if(tr.length!==9||tr.some((r,i)=>{const p=PLANETS[i],td=r.querySelectorAll('td');return td[1].textContent!==SIGNS[M.P[p].sign]||+td[4].textContent!==vpHouse(M.P[p].sign,M.lagna)||+td[5].textContent!==vpHouse(M.P[p].sign,C.lagna)}))transitBad++;
+            const left=[...doc.querySelectorAll('[data-vp="left"] table tr')].slice(1);
+            if(left.length!==10||left.slice(1).some((r,i)=>{const p=PLANETS[i],td=r.querySelectorAll('td');return td[1].textContent!==SIGNS[C.P[p].sign]||+td[4].textContent!==C.P[p].rhouse}))natalBad++;
+            if(!right.textContent.includes(dvStamp(sel.node.start,off)))momentBad++;
+            if(right.textContent.includes('before the birth.')!==(sel.node.start<C.ms))otherBad++;
+          });
+        });
+        /* choosing periods by hand */
+        V.vpvar='janma'; V.vplv=0; V.vps=null;
+        const per=C.dasha, hold=render; let got;
+        try{ render=()=>{}; vpPick('m',4); got=vpSelect(per); if(got.m!==4||got.a!==0||got.p!==0)pickBad++;
+          vpPick('a',3); got=vpSelect(per); if(got.m!==4||got.a!==3||got.p!==0||got.node!==per[4].ads[3].pds[0])pickBad++;
+          vpPick('p',7); got=vpSelect(per); if(got.node!==per[4].ads[3].pds[7])pickBad++;
+          V.vplv=1; vpPick('a',5); if(V.vplv!==2||vpSelect(per).node!==per[vpSelect(per).m].ads[5])pickBad++; vpPick('p',2); if(V.vplv!==3)pickBad++; vpPick('m',6); if(V.vplv!==1||vpSelect(per).node!==per[6])pickBad++;
+          V.vplv=0; vpPick('m',3); if(V.vplv!==0||vpSelect(per).chain.length!==3||vpSelect(per).chain[0]!==per[3])pickBad++;
+          V.vps={key:vpKey(),m:4,a:3,p:7};
+          V.vpvar='kshema'; got=vpSelect(dvDashas(C,'kshema')); const run=dashaAt({dasha:dvDashas(C,'kshema')},V.dsms); if(got.node.lord!==run.pd)pickBad++;
+        }finally{render=hold}
+        /* all three together: each chart equals the one-chart view of the same level */
+        V.vpvar='janma';
+        ['south','north'].forEach(st=>{[null,{m:4,a:3,p:7},{m:5,a:0,p:0}].forEach(ch=>{
+          V.style=st; V.dsms=Date.UTC(2026,10,26,12,0); V.vplv=0; V.vps=ch?Object.assign({key:vpKey()},ch):null;
+          const doc=parse(vVimPravesh()), sel=vpSelect(C.dasha), Ms=sel.chain.map(x=>vpMoment(c,x.start,off));
+          if(/undefined|NaN|Invalid Date/.test(txt(doc.body.innerHTML)))broken++;
+          if(doc.querySelectorAll('[data-vp="chooser"] select').length!==4||doc.querySelector('select[aria-label="Pravesh level"]').value!=='0')three++;
+          const board=doc.querySelector('[data-vp="board"]'); if(!board||board.children.length!==4||board.children[0].getAttribute('data-vp')!=='left')three++;
+          const cards=[...doc.querySelectorAll('[data-vp-chart]')];
+          const lordT=[...doc.querySelectorAll('[data-vp="lords"] [data-vp-lord]')], allR=[...doc.querySelectorAll('[data-vp="all3"] tr')].slice(1), trR=[...doc.querySelectorAll('[data-vp="transit3"] tr')].slice(1);
+          if(cards.length!==3||lordT.length!==3||allR.length!==9||trR.length!==9||doc.querySelectorAll('[data-vp="natal-table"] tr').length!==11){three++;return}
+          const keepSel=V.vps;
+          cards.forEach((el,i)=>{
+            threeN++;
+            V.vplv=i+1; V.vps=keepSel; const one=parse(vVimPravesh()).querySelector('[data-vp="right"]'); V.vplv=0;
+            if(el.querySelector('svg').outerHTML!==one.querySelector('svg').outerHTML)three++;
+            if(!el.textContent.includes(dvStamp(sel.chain[i].start,off))||!el.textContent.includes(SIGNS[Ms[i].lagna]))three++;
+            const twin=i&&Math.abs(sel.chain[i].start-sel.chain[i-1].start)<1000; if(!!twin!==el.textContent.includes('so the chart is the same'))three++;
+          });
+          lordT.forEach((el,i)=>{const lord=sel.chain[i].lord, x=C.P[lord], rows=[...el.querySelectorAll('tr')];
+            if(el.getAttribute('data-vp-lord')!==lord)three++;
+            [C.lagna].concat(Ms.map(M=>M.lagna)).forEach((l,k)=>{const hs=vpHouse(x.sign,l);
+              if(squash(rows[3].querySelectorAll('td')[k+1].textContent)!==hs+' · '+psHType(hs)||squash(rows[4].querySelectorAll('td')[k+1].textContent)!==(vpRules(lord,l).join(', ')||'–')||squash(rows[5].querySelectorAll('td')[k+1].textContent)!==vpAspects(lord,hs).join(', '))three++})});
+          allR.forEach((r,j)=>{const p=PLANETS[j], x=C.P[p], td=r.querySelectorAll('td');
+            if(td[1].textContent!==SIGNS[x.sign]||+td[3].textContent!==x.rhouse||r.hasAttribute('data-vp-isLord')!==sel.chain.some(z=>z.lord===p))three++;
+            Ms.forEach((M,i)=>{const h=((x.sign-M.lagna+12)%12)+1; if(squash(td[4+i].textContent)!==h+' · '+psHType(h)+'Houses ruled: '+(vpRules(p,M.lagna).join(', ')||'–'))three++})});
+          trR.forEach((r,j)=>{const p=PLANETS[j], td=r.querySelectorAll('td'); Ms.forEach((M,i)=>{const s=squash(td[1+i].textContent), z=M.P[p];
+            if(!s.startsWith(SIGNS[z.sign]+' '+dms(z.deg))||!s.endsWith('House from Pravesh Lagna: '+vpHouse(z.sign,M.lagna)+'House from natal Lagna: '+vpHouse(z.sign,C.lagna)))three++})});
+        })});
+        V.style='south'; V.vps=null;
+        /* the first period began before birth: it is marked */
+        V.vpvar='janma'; V.vplv=1; V.vps=null; V.dsms=C.ms+86400000;
+        if(!vVimPravesh().includes('This period began before the birth.'))otherBad++;
+        /* sensitivity: moving the pravesh moment by a little more than the stated amount crosses a sign boundary */
+        V.dsms=Date.UTC(2026,10,26,12,0);
+        V.vplv=1; const s=vpSelect(C.dasha), M=vpMoment(c,s.node.start,off), f=vpFirm(c,C,M,'janma');
+        const near=[-1,1].some(g=>vpMoment(c,s.node.start+g*(f.minutes*1.15+1)*60000,off).lagna!==M.lagna);
+        if(!near||!(f.shift>0)||Math.abs(f.seconds*f.shift-f.minutes)>1e-9)firmBad++;
+        /* year lengths: the row for each length equals a fresh calculation of the periods with that length */
+        const rows=vpYearRows(c,C,s.node.start,off), keepY=S.ui.pref.yearLen;
+        rows.forEach(r=>{S.ui.pref.yearLen=r.y; const q=dashas(C.P.Moon.lon,C.ms)[s.m]; if(Math.abs(q.start-r.ms)>2)yearBad++});
+        S.ui.pref.yearLen=keepY;
+        if(rows.length!==5||rows.filter(r=>r.used).length!==1)yearBad++;
+        /* the original Vimshottari screen shows dates only */
+        V.dtop='vim'; const orig=vDasha(); if(/\d{4}-\d\d-\d\d \d\d:\d\d/.test(orig)||orig.includes('data-vp')||!orig.includes('>Vimshottari Pravesh</button>'))otherBad++;
+        V.dtop='vpc'; V.vplv=undefined; if(!vDashaSub().includes('data-vp="board"'))otherBad++;
+      }finally{S.charts.splice(S.charts.indexOf(c),1)}
+    });
+  }finally{S.ui=keepUi;[V.chartId,V.dtop,V.dsms,V.vpvar,V.vplv,V.vps,V.style,V.dvar]=keep}
+  t('Without a choice, the running periods are used; drop-down choices pick exactly that period, and the one-chart view moves to the chart just chosen (two births, five variations, three levels)',0,pickBad);
+  t('The chart moment is the period\'s beginning moment, and that date and time are printed',0,momentBad);
+  t('The Pravesh Ascendant agrees within 0.05° with a second Ascendant formula (the Dasha Pravesh package)','30,0',asc+','+ascBad);
+  t('Natal planets stay in their natal signs on both sides, and the natal table shows natal sign and house',0,natalBad);
+  t('Transit planets are those of the beginning moment, with houses from both Ascendants',0,transitBad);
+  t('Right chart: natal planets and the new Ascendant in the normal colour, the nine transit planets in orange',0,chartBad);
+  t('Dasha lord: the natal sign and sign dignity do not change with the Pravesh Lagna','true,0',(digN>=60)+','+digBad);
+  t('Dasha lord: house, rulership and aspects are counted from the natal and from the Pravesh Lagna',0,houseBad);
+  t('In the tried cases the Pravesh Lagna does differ from the natal Lagna in most, so the two columns are really being compared','true',diffLagna>=15);
+  t('All nine natal planets are listed for the Dasha Pravesh chart: sign and dignity as in the natal table, houses and rulership from the Pravesh Lagna, Dasha lords highlighted',0,allBad);
+  t('Dignity marks appear only on natal planets in the right chart and agree with exaltation, debilitation, moolatrikona and own sign','true,0',(marks>0)+','+markBad);
+  t('All three together (the first choice): natal chart first, then Mahadasha, Antardasha and Pratyantardasha charts, each identical to its one-chart view; the lord, natal-planet and transit tables agree for all three (two births, both chart styles, three period choices)','36,0',threeN+','+three);
+  t('Birth-time sensitivity: moving the beginning by the stated amount does change the Ascendant sign',0,firmBad);
+  t('Other year lengths: each beginning equals a fresh period calculation with that year length',0,yearBad);
+  t('Periods before birth are marked; the original Vimshottari screen shows dates only and offers the new submenu',0,otherBad);
+  t('No broken value appears on the new screen',0,broken);
+  return R;
+}
+
+/* ============ VIMSHOTTARI PRAVESH – REPORT: save, edit, print, PDF and Word ============
+   The calculated tables and charts are made afresh from the horoscope and cannot be typed over in the report.
+   The astrologer's own title and notes are typed in boxes, kept apart from the calculation, and saved with the horoscope.
+   Word: a real .docx file is written here (no outside library); the charts go in as pictures. */
+const VR_PARTS=[['natal','Natal planetary details'],['lords','Dignity of the Dasha lords'],['all','Dignity of all natal planets'],['transit','Transit planets at the beginning moments'],['years','Comparison of year lengths'],['full','Full Mahadasha and Antardasha table']];
+const vrDefaultParts=()=>({natal:true,lords:true,all:true,transit:true,years:true,full:false});
+const vrBlank=chart=>({open:true,chart,id:null,title:'',obs:'',adv:'',parts:vrDefaultParts(),dirty:false});
+const vrList=c=>c.vpReports||[];
+const vrShowing=c=>!!(V.vpRep&&V.vpRep.open&&V.vpRep.chart===c.id);
+
+function vrOpen(){const c=curChart(); if(!V.vpRep||V.vpRep.chart!==c.id)V.vpRep=vrBlank(c.id); V.vpRep.open=true; render(); scrollTo(0,0)}
+function vrClose(){if(V.vpRep)V.vpRep.open=false; render()}
+function vrNew(){
+  if(V.vpRep&&V.vpRep.dirty&&!confirm('The notes on screen are not saved. Start a new report and drop them?'))return;
+  V.vpRep=vrBlank(curChart().id); render();
+}
+/* typing: change the preview without redrawing the page, so the cursor stays in the box */
+function vrType(field,value){
+  const R=V.vpRep; R[field]=value; R.dirty=true;
+  const el=document.querySelector('[data-vr="'+field+'"]'); if(el)el.textContent=value;
+  const show=(sel,on)=>{const x=document.querySelector(sel); if(x)x.style.display=on?'':'none'};
+  show('[data-vr="title"]',!!R.title.trim()); show('[data-vr-box="obs"]',!!R.obs.trim()); show('[data-vr-box="adv"]',!!R.adv.trim()); show('[data-vr-box="notes"]',!!(R.obs.trim()||R.adv.trim()));
+}
+function vrPart(key,on){V.vpRep.parts[key]=!!on; V.vpRep.dirty=true; render()}
+
+/* what the figures were made from, to tell the reader later if anything has changed */
+function vrSignature(c){
+  const C=getC(c), off=dvOffset(c), sel=vpSelect(dvDashas(C,dvKey()));
+  const nodes=sel.level?[sel.node]:sel.chain;
+  return {birth:[c.date,c.time,c.sec||0,c.tz,c.dst||0,c.lat,c.lon].join(' '),ay:c.ay||'',node:c.node||'mean',year:PF().yearLen||365.25,variation:dvKey(),
+    periods:nodes.map(x=>({lords:sel.chain.slice(0,sel.level||sel.chain.indexOf(x)+1).map(z=>z.lord).join('–'),begins:dvStamp(x.start,off),lagna:vpMoment(c,x.start,off).lagna}))};
+}
+const vrSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+function vrSave(asNew){
+  const c=curChart(), R=V.vpRep, list=c.vpReports||(c.vpReports=[]), sel=vpSelect(dvDashas(getC(c),dvKey()));
+  let rec=asNew?null:list.find(x=>x.id===R.id);
+  if(!rec){const n=list.reduce((m,x)=>Math.max(m,x.n||0),0)+1; rec={id:'VPR-'+pad2(n),n,created:Date.now()}; list.push(rec)} else rec.updated=Date.now();
+  Object.assign(rec,{title:R.title,obs:R.obs,adv:R.adv,parts:Object.assign({},R.parts),dvar:dvKey(),dsms:V.dsms,level:sel.level,m:sel.m,a:sel.a,p:sel.p,style:V.style==='north'?'north':'south',calc:vrSignature(c)});
+  R.id=rec.id; R.dirty=false; save(); render();
+}
+function vrLoad(id){
+  const c=curChart(), rec=vrList(c).find(x=>x.id===id); if(!rec)return;
+  if(V.vpRep&&V.vpRep.dirty&&!confirm('The notes on screen are not saved. Open the saved report and drop them?'))return;
+  V.vpvar=rec.dvar; V.dsms=rec.dsms; V.vplv=rec.level; V.style=rec.style; V.dtop='vpc';
+  V.vps={key:vpKey(),m:rec.m,a:rec.a,p:rec.p};
+  V.vpRep={open:true,chart:c.id,id:rec.id,title:rec.title||'',obs:rec.obs||'',adv:rec.adv||'',parts:Object.assign(vrDefaultParts(),rec.parts),dirty:false};
+  render(); scrollTo(0,0);
+}
+function vrDelete(id){
+  const c=curChart(), i=vrList(c).findIndex(x=>x.id===id); if(i<0)return;
+  if(!confirm('Delete the saved report '+id+'? This cannot be undone.'))return;
+  c.vpReports.splice(i,1); if(V.vpRep&&V.vpRep.id===id){V.vpRep.id=null;V.vpRep.dirty=true} save(); render();
+}
+
+/* ---------- the report itself ---------- */
+const VR_CSS='<style>#vpreport .vr-board{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(320px,calc(50% - 14px))),1fr))}#vpreport .vr-board .card{margin:0;min-width:0}#vpreport .vr-board{margin-bottom:14px}#vpreport svg{display:block;max-width:420px;width:100%;height:auto}@media print{#vpreport .card{break-inside:auto;page-break-inside:auto;overflow:visible;padding:8px;margin-bottom:8px}#vpreport .vr-board{grid-template-columns:1fr 1fr!important;gap:8px}#vpreport .vr-board .card{break-inside:avoid;page-break-inside:avoid}#vpreport .vr-board svg{max-width:270px!important;margin:0 auto}#vpreport .vr-board p{margin:3px 0!important;font-size:11px}#vpreport .vr-board h3{font-size:13px;margin:0 0 3px}#vpreport table .mute{font-size:10px}#vpreport table{font-size:10.5px}#vpreport th{font-size:9.5px}#vpreport tr{break-inside:avoid;page-break-inside:avoid}#vpreport div{overflow:visible!important}#vpreport h3{break-after:avoid;page-break-after:avoid}footer.disc{display:none!important}main{padding-bottom:0!important}.vr-frame>tfoot{display:table-footer-group!important;break-inside:avoid;page-break-inside:avoid}}.vr-frame,.vr-frame>tbody>tr>td,.vr-frame>tfoot>tr>td{border:0!important;padding:0!important;font-size:inherit}.vr-frame{width:100%;table-layout:fixed}.vr-frame>tfoot{display:none}.vr-foot{font-size:8.5px;line-height:1.3;color:#333;border-top:1px solid #999;padding-top:3px;margin-top:6px}</style>';
+/* what the page footer says: the app's disclaimer, in the language on screen */
+function vrDisclaimer(){
+  const f=document.querySelector('footer.disc'), tmp=document.createElement('div'); tmp.innerHTML=discInner();
+  const x=f?f.cloneNode(true):tmp; x.querySelectorAll('a,button').forEach(e=>e.remove());
+  return x.textContent.trim()||tmp.textContent;
+}
+/* on paper, the footer of this outer table repeats on every page */
+const vrFrame=html=>`<table class="vr-frame"><tbody><tr><td>${html}</td></tr></tbody><tfoot><tr><td><div class="vr-foot">${discInner()}</div></td></tr></tfoot></table>`;
+
+function vrReportHTML(c,C,CV,off){
+  const R=V.vpRep, P=R.parts, sel=vpSelect(CV.dasha), north=V.style==='north', key=dvKey(), s=dvStart(C,key), now=new Date(), yd=PF().yearLen||365.25;
+  const shown=sel.level?[{i:sel.level-1,node:sel.node}]:sel.chain.map((node,i)=>({i,node}));
+  shown.forEach(x=>{x.M=vpMoment(c,x.node.start,off);x.names=sel.chain.slice(0,x.i+1).map(z=>z.lord).join('–');x.firm=vpFirm(c,C,x.M,key)});
+  const lords=sel.chain.map(x=>x.lord), Ms=shown.map(x=>x.M), rec=vrList(c).find(x=>x.id===R.id);
+  const row=(a,b,d,e)=>`<tr><td><span class="mute">${a}</span></td><td>${b}</td><td><span class="mute">${d}</span></td><td>${e}</td></tr>`;
+  const info=`<div class="card"><div style="overflow-x:auto"><table>
+    ${row('Name',`<b translate="no">${esc(c.name)}</b>`,'Birth',`<span translate="no">${esc(c.date)} ${esc(c.time)}${c.sec?':'+pad2(Math.floor(c.sec)):''} (${dvZone(off)}${+c.dst?', DST '+c.dst+' h':''})</span>`)}
+    ${row('Place',`<span translate="no">${esc(c.place||'')} (${c.lat}, ${c.lon})</span>`,'Ayanamsa in use',`<span>${esc(dpaAyName(c))}</span>`)}
+    ${row('Lunar node',`<span>${c.node==='true'?'True node':'Mean node'}</span>`,'Year length (days)',`<span translate="no">${yd}</span>`)}
+    ${row('Vimshottari variation',`<span>${dvRow(key)[2]}</span>`,'Dasha is counted from the nakshatra',`<span>${NAKS[s.target]}</span>`)}
+    ${row('Periods shown as on',`<span translate="no">${dvStamp(V.dsms,off)}</span>`,'Report date',`<span translate="no">${todayISO()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}${rec?' · '+rec.id:''}</span>`)}
+  </table></div>${key==='janma'?'':'<p style="margin:6px 0 0"><b><span>This is not the usual Janma Vimshottari. Only this screen changes; the rest of AppstroSutras keeps using Janma Vimshottari.</span></b> <span>The variations are shown as calculation only. Their attribution to Brihat Parashara Hora Shastra is not verified.</span></p>'}</div>`;
+  const running=`<div class="card"><h3>${dvTitle()} – on ${fd(V.dsms+off*3600000)}</h3>${dvNowTimes(CV,V.dsms,off)}<p class="mute" style="margin:6px 0 0"><span>Dates and times are in the horoscope's time zone, without daylight saving:</span> <b translate="no">${dvZone(off)}</b></p></div>`;
+  const warn=`<div class="card">${vpLegend()}<div style="border:1px solid #c0392b;border-radius:8px;padding:8px">${vpWarnHead(shown[0].firm)}${VP_STUDY}<br><span class="mute"><span>The time is calculated, not proven accurate.</span></span></div><p class="mute" style="margin:6px 0 0"><span>The tables and charts are calculated by AppstroSutras. These are indications for study, not predictions.</span></p></div>`;
+  const natalCard=`<div class="card"><h3>Natal chart</h3><p class="mute" style="margin:0 0 4px"><span>Natal Lagna</span>: <b>${SIGNS[C.lagna]}</b> <span translate="no">${dms(C.ascLon%30)}</span></p>${(north?northSVG:southSVG)(chartItems(C,'D1'),C.lagna,north?'':'Natal D1')}</div>`;
+  const cards=shown.map((x,k)=>{const it=vpItems(C,x.M), twin=x.i&&Math.abs(x.node.start-sel.chain[x.i-1].start)<1000;
+    return `<div class="card" data-vr-chart="${x.i+1}"><h3><span>${VP_LV[x.i]} Pravesh</span> – <b>${x.names}</b></h3>${vpBegins(x.node,x.M,off)}${vpBeforeBirth(C,x.node)}
+      ${twin?`<p class="mute" style="margin:4px 0"><span>${x.i===1?'Same moment as the Mahadasha, so the chart is the same.':'Same moment as the Antardasha, so the chart is the same.'}</span></p>`:''}
+      ${vpChartSVG(it.natal,it.transit,x.M.lagna,[x.names],north)}<p style="margin:6px 0 0;color:#c0392b">${vpSecLine(x.firm)}</p></div>`}).join('');
+  const sec=(k,html)=>P[k]?`<div data-vr-sec="${k}">${html}</div>`:'';
+  const heads=[['From natal Lagna',C.lagna]].concat(shown.map(x=>[sel.level?'From Pravesh Lagna':VP_CHART[x.i],x.M.lagna]));
+  const years=shown.map(x=>`<h4 style="margin:10px 0 4px"><span>${VP_LV[x.i]} Pravesh</span> – <b>${x.names}</b></h4>${vpTable(['Year length (days)','Period begins','Pravesh Lagna'],vpYearRows(c,C,x.node.start,off).map(r=>`<tr${r.used?' style="font-weight:700"':''}><td translate="no">${r.y}</td><td translate="no">${dvStamp(r.ms,off)}</td><td><span>${SIGNS[r.lagna]}</span> <span translate="no">${dms(r.deg)}</span></td></tr>`).join(''))}`).join('');
+  const transit=sel.level
+    ?vpTable(['Planet','Transit sign','Degree','Nakshatra-pada','House from Pravesh Lagna','House from natal Lagna'],PLANETS.map(p=>{const t=Ms[0].P[p];return `<tr><td><b>${p}</b>${t.retro&&!dpaIsNode(p)?' (R)':''}</td><td>${SIGNS[t.sign]}</td><td translate="no">${dms(t.deg)}</td><td><span>${NAKS[t.nak]}</span>-${t.pada}</td><td>${vpHouse(t.sign,Ms[0].lagna)}</td><td>${vpHouse(t.sign,C.lagna)}</td></tr>`}).join(''))
+    :vpTable(['Planet'].concat(VP_CHART),PLANETS.map(p=>`<tr><td><b>${p}</b></td>${Ms.map(M=>{const t=M.P[p];return `<td><b>${SIGNS[t.sign]}</b> <span translate="no">${dms(t.deg)}</span>${t.retro&&!dpaIsNode(p)?' (R)':''}<br><span class="mute"><span>House from Pravesh Lagna</span>: ${vpHouse(t.sign,M.lagna)}<br><span>House from natal Lagna</span>: ${vpHouse(t.sign,C.lagna)}</span></td>`}).join('')}</tr>`).join(''));
+  const full=P.full?vpTable(['Mahadasha','Antardasha','Begins (date and time)','Ends (date and time)'],CV.dasha.map(m=>m.ads.map(a=>`<tr><td>${m.lord}</td><td>${a.lord}</td><td translate="no">${dvStamp(a.start,off)}</td><td translate="no">${dvStamp(a.end,off)}</td></tr>`).join('')).join('')):'';
+  const all=sel.level?`<div class="card">${vpAllTable(C,Ms[0],lords.slice(0,sel.level))}${VP_CONV}</div>`:vpAllThree(C,Ms,lords);
+  const block=(on,txt)=>`style="${on?'':'display:none'}"`;
+  const notes=`<div class="card" data-vr-box="notes" ${block(R.obs.trim()||R.adv.trim())}><h3>Astrologer's notes (written by the astrologer, not calculated)</h3>
+    <div data-vr-box="obs" ${block(R.obs.trim())}><h4 style="margin:8px 0 4px">Observations</h4><div translate="no" data-vr="obs" style="white-space:pre-wrap">${esc(R.obs)}</div></div>
+    <div data-vr-box="adv" ${block(R.adv.trim())}><h4 style="margin:8px 0 4px">Advice / remedy</h4><div translate="no" data-vr="adv" style="white-space:pre-wrap">${esc(R.adv)}</div></div></div>`;
+  return `<div id="vpreport">${VR_CSS}
+    <div class="card" style="text-align:center"><div translate="no" style="font-size:24px;font-weight:700;color:var(--acc)">AppstroSutras</div><div translate="no" class="mute">AppstroSutras by Anoopam Shukla</div>
+      <h2 style="margin:8px 0 0"><span>Vimshottari Pravesh report</span></h2><div translate="no" data-vr="title" style="font-weight:700;margin-top:4px;${R.title.trim()?'':'display:none'}">${esc(R.title)}</div></div>
+    ${info}${running}${warn}
+    <div class="vr-board">${natalCard}${cards}</div>
+    ${sec('natal',`<div class="card"><h3>Natal planetary details</h3>${vpNatalTable(C)}</div>`)}
+    ${sec('lords',`<div class="card"><h3>Dignity of the Dasha lords with the Pravesh Lagna</h3>${VP_LORDNOTE}${lords.slice(0,sel.level||3).map((l,i)=>vpLordTable(C,heads,l,VP_LV[i])).join('')}</div>`)}
+    ${sec('all',all)}
+    ${sec('transit',`<div class="card"><h3>Transit planets at the beginning moments (kept separate from natal dignity)</h3>${transit}</div>`)}
+    ${sec('years',`<div class="card"><h3>The same beginning with other year lengths</h3>${years}<p class="mute" style="margin:4px 0 0"><span>Bold: the year length in use now.</span></p></div>`)}
+    ${sec('full',`<div class="card"><h3>Full Mahadasha and Antardasha table</h3>${full}</div>`)}
+    ${notes}</div>`;
+}
+
+/* the report screen: buttons and boxes (never printed), then the report as it will be printed */
+function vrScreen(c,C,CV,off){
+  const R=V.vpRep, list=vrList(c), rec=list.find(x=>x.id===R.id);
+  const changed=rec&&rec.calc&&rec.dvar===dvKey()&&rec.level===vpSelect(CV.dasha).level&&rec.dsms===V.dsms&&!vrSame(rec.calc,vrSignature(c));
+  const tools=`<div class="card noprint" data-vr="tools"><div class="row" style="flex-wrap:wrap;gap:8px">
+      <button onclick="vrClose()">← Back to the screen</button>
+      <button class="pri" onclick="vrSave(false)">${rec?'Update saved report':'Save report'}</button>${rec?'<button onclick="vrSave(true)">Save as a new report</button>':''}<button onclick="vrNew()">New report</button>
+      <span style="margin-left:auto" class="row"><button onclick="vrPrint(false)">Print</button><button onclick="vrPrint(true)">PDF</button><button onclick="vrWord()">Word (.docx)</button></span></div>
+    <p class="mute" style="margin:6px 0 0">${rec?`<span>Open now</span>: <b translate="no">${rec.id}</b>. `:''}<span>Reports are saved with this horoscope on this device. To change the periods or charts, go back to the screen, choose, and open the report again.</span></p></div>`;
+  const edit=`<div class="card noprint" data-vr="editor"><h3>Edit the report</h3>
+    <label>Report title</label><input type="text" translate="no" aria-label="Report title" value="${esc(R.title)}" oninput="vrType('title',this.value)" style="width:100%">
+    <label>Observations</label><textarea translate="no" aria-label="Report observations" oninput="vrType('obs',this.value)" style="min-height:90px;width:100%">${esc(R.obs)}</textarea>
+    <label>Advice / remedy</label><textarea translate="no" aria-label="Report advice" oninput="vrType('adv',this.value)" style="min-height:90px;width:100%">${esc(R.adv)}</textarea>
+    <p style="margin:10px 0 4px"><b><span>Include in the report</span></b></p>
+    <div class="row" style="flex-wrap:wrap;gap:12px">${VR_PARTS.map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;margin:0;font-size:14px;color:var(--ink)"><input type="checkbox" data-vr-part="${k}" ${R.parts[k]?'checked':''} onchange="vrPart('${k}',this.checked)" style="width:auto"><span>${l}</span></label>`).join('')}</div>
+    <p class="mute" style="margin:6px 0 0"><span>The birth details, charts and the birth-time warning are always included. Calculated figures cannot be typed over here. The Word file can be edited in Word.</span></p></div>`;
+  const saved=list.length?`<div class="card noprint" data-vr="saved"><h3>Saved reports of this horoscope</h3>${vpTable(['Report','Title','Saved on','Period',''],list.slice().sort((a,b)=>b.n-a.n).map(x=>{const q=x.calc&&x.calc.periods[x.calc.periods.length-1];return `<tr data-vr-id="${x.id}"><td translate="no"><b>${x.id}</b></td><td translate="no">${esc(x.title||'–')}</td><td translate="no">${dvStamp(x.updated||x.created,off)}</td><td><span translate="no">${q?q.lords+' · '+q.begins:''}</span></td><td><button class="sm" onclick="vrLoad('${x.id}')">Open / edit</button> <button class="sm" onclick="vrDelete('${x.id}')">Delete</button></td></tr>`}).join(''))}</div>`:'';
+  const note=changed?`<div class="card noprint" data-vr="changed" style="border-color:#c0392b"><b style="color:#c0392b"><span>The calculation has changed since this report was saved (birth details or settings). The figures below are calculated afresh.</span></b>
+      ${vpTable(['Saved then','Year length (days)','Pravesh Lagna'],rec.calc.periods.map(p=>`<tr><td translate="no">${p.lords} · ${p.begins}</td><td translate="no">${rec.calc.year}</td><td><span>${SIGNS[p.lagna]}</span></td></tr>`).join(''))}</div>`:'';
+  return tools+note+edit+saved+vrFrame(vrReportHTML(c,C,CV,off));
+}
+
+const vrFileName=(c,ext)=>('AppstroSutras-VimshottariPravesh-'+(c.name||'chart')+'-'+todayISO()).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-')+(ext?'.'+ext:'');
+function vrPrint(pdf){
+  if(pdf)alert('In the print window, choose "Save as PDF" as the printer / destination.');
+  const t=document.title; document.title=vrFileName(curChart()); window.print(); setTimeout(()=>{document.title=t},800);
+}
+
+/* ---------- Word (.docx) ---------- */
+const vrXml=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const VR_COLOR={'--ok':'1F7A3D','--bad':'B3261E','--mute':'555555','--acc':'8A3B12','--warn':'A06A00','--ink':'000000'};
+function vrColorOf(v){
+  if(!v)return '';
+  const m=/var\((--[a-z0-9]+)\)/.exec(v); if(m)return VR_COLOR[m[1]]||'';
+  const h=/^#([0-9a-f]{6})$/i.exec(v.trim()); if(h)return h[1].toUpperCase();
+  const r=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(v); return r?[1,2,3].map(i=>(+r[i]).toString(16).padStart(2,'0')).join('').toUpperCase():'';
+}
+function vrFmt(el,f){
+  const o=Object.assign({},f), tag=el.tagName;
+  if(tag==='B'||tag==='STRONG'||tag==='TH')o.b=true;
+  if(el.classList.contains('mute')){o.color='555555';o.size=Math.min(o.size||18,16)}
+  const c=vrColorOf(el.style&&el.style.color); if(c)o.color=c;
+  if(el.style&&(+el.style.fontWeight>=600||el.style.fontWeight==='bold'))o.b=true;
+  if(el.style&&el.style.whiteSpace==='pre-wrap')o.pre=true;
+  if(el.style&&el.style.textAlign==='center')o.center=true;
+  return o;
+}
+function vrRun(text,f){
+  if(!text)return '';
+  const pr=(f.b?'<w:b/><w:bCs/>':'')+(f.color?`<w:color w:val="${f.color}"/>`:'')+(f.size?`<w:sz w:val="${f.size}"/><w:szCs w:val="${f.size}"/>`:'');
+  const parts=f.pre?String(text).split(/\r?\n/):[String(text).replace(/\s+/g,' ')];
+  return parts.map((t,i)=>`<w:r>${pr?'<w:rPr>'+pr+'</w:rPr>':''}${i?'<w:br/>':''}<w:t xml:space="preserve">${vrXml(t)}</w:t></w:r>`).join('');
+}
+const vrPara=(runs,style,extra)=>`<w:p>${style||extra?'<w:pPr>'+(style?`<w:pStyle w:val="${style}"/>`:'')+(extra||'')+'</w:pPr>':''}${runs}</w:p>`;
+const VR_BLOCK=['DIV','P','TABLE','H1','H2','H3','H4','DETAILS','SUMMARY','SECTION','UL','OL','LI'];
+const vrSkip=el=>/^(SELECT|BUTTON|INPUT|TEXTAREA|STYLE|SCRIPT)$/.test(el.tagName)||el.classList.contains('noprint')||(el.style&&el.style.display==='none');
+function vrDrawing(n){
+  const size=2926080; /* 3.2 inches */
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${size}" cy="${size}"/><wp:docPr id="${n}" name="Chart ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="chart${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${size}" cy="${size}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+const vrTrimBreaks=runs=>runs.replace(/(<w:br\/><\/w:r>(?:<w:r>(?:<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t xml:space="preserve">\s*<\/w:t><\/w:r>)*<w:r>(?:<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t xml:space="preserve">) +/g,'$1');
+/* inline pieces of one paragraph */
+function vrInline(el,f){
+  let out='';
+  el.childNodes.forEach(n=>{
+    if(n.nodeType===3)out+=vrRun(n.textContent,f);
+    else if(n.nodeType===1&&!vrSkip(n))out+=n.tagName==='BR'?'<w:r><w:br/></w:r>':vrInline(n,vrFmt(n,f));
+  });
+  return out;
+}
+function vrTable(widthTw,rows,borders){
+  const cols=Math.max(1,...rows.map(r=>r.cells.reduce((n,x)=>n+x.span,0))), cw=Math.floor(widthTw/cols);
+  const line=n=>borders?`<w:${n} w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>`:`<w:${n} w:val="nil"/>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="${cw*cols}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(line).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr>
+<w:tblGrid>${`<w:gridCol w:w="${cw}"/>`.repeat(cols)}</w:tblGrid>${rows.map(r=>{const used=r.cells.reduce((n,x)=>n+x.span,0);
+    const cells=r.cells.concat(used<cols?[{span:cols-used,xml:'',shade:r.shade}]:[]);
+    return `<w:tr><w:trPr><w:cantSplit/>${r.header?'<w:tblHeader/>':''}</w:trPr>${cells.map(x=>`<w:tc><w:tcPr><w:tcW w:w="${cw*x.span}" w:type="dxa"/>${x.span>1?`<w:gridSpan w:val="${x.span}"/>`:''}${x.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${x.shade}"/>`:''}</w:tcPr>${x.xml&&x.xml.endsWith('</w:p>')?x.xml:(x.xml||'')+'<w:p/>'}</w:tc>`).join('')}</w:tr>`}).join('')}</w:tbl>`;
+}
+function vrBlocks(el,f,ctx,widthTw){
+  let out='', runs='';
+  const jc=f.center?'<w:jc w:val="center"/>':'';
+  const flush=()=>{if(/<w:t[ >][^<]*[^<\s][^<]*<\/w:t>|<w:drawing>/.test(runs.replace(/<w:t xml:space="preserve">/g,'<w:t >')))out+=vrPara(vrTrimBreaks(runs),'',(ctx.cell?'<w:spacing w:after="0"/>':'')+jc); runs=''};
+  const add=x=>{if(x.startsWith('<w:tbl>')&&out.endsWith('</w:tbl>'))out+='<w:p/>'; out+=x};
+  el.childNodes.forEach(n=>{
+    if(n.nodeType===3){if(runs||n.textContent.trim())runs+=vrRun(n.textContent,f);return}
+    if(n.nodeType!==1||vrSkip(n))return;
+    const tag=n.tagName.toUpperCase(), nf=tag==='SVG'?f:vrFmt(n,f);
+    if(tag==='SVG'){flush(); const k=ctx.svgs.indexOf(n); if(k>=0)add(vrPara(vrDrawing(k+1),'','<w:spacing w:after="0"/><w:jc w:val="center"/>'));return}
+    if(tag==='TABLE'){flush();
+      const rows=[...n.querySelectorAll('tr')].filter(tr=>tr.closest('table')===n).map(tr=>{const hi=tr.hasAttribute('data-vp-islord'), bold=vrFmt(tr,nf), header=!!tr.querySelector('th');
+        return {header,shade:hi?'F3E3D3':'',cells:[...tr.children].map(td=>({span:+td.getAttribute('colspan')||1,shade:hi?'F3E3D3':td.tagName==='TH'?'F2F2F2':'',xml:vrBlocks(td,Object.assign(vrFmt(td,bold),{size:16}),Object.assign({},ctx,{cell:true}),widthTw)}))}});
+      if(rows.length){add(vrTable(widthTw,rows,true)); if(!ctx.cell)add('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>')} return}
+    if(/^H[1-4]$/.test(tag)){flush(); add(vrPara(vrInline(n,{}),tag==='H2'?'Title':tag==='H3'?'Heading1':'Heading2',(ctx.cell?'<w:keepNext w:val="0"/>':'')+(nf.center?'<w:jc w:val="center"/>':'')));return}
+    if(n.classList.contains('vr-board')){flush();
+      const kids=[...n.children], half=Math.floor(widthTw/2), rows=[];
+      for(let i=0;i<kids.length;i+=2)rows.push({cells:[0,1].map(j=>({span:1,xml:kids[i+j]?vrBlocks(kids[i+j],vrFmt(kids[i+j],nf),Object.assign({},ctx,{cell:true}),half-120):''}))});
+      add(vrTable(widthTw,rows,false)); add('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>'); return}
+    if(tag==='BR'){runs+='<w:r><w:br/></w:r>';return}
+    if(VR_BLOCK.includes(tag)||n.querySelector('div,p,table,svg,h3,h4')){flush(); add(vrBlocks(n,nf,ctx,widthTw));return}
+    runs+=vrInline(n,nf);
+  });
+  flush();
+  return out;
+}
+const VR_CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function vrCrc(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=VR_CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+/* a plain (stored, not compressed) zip */
+function vrZip(files){
+  const enc=new TextEncoder(), chunks=[], dir=[]; let at=0;
+  const num=(v,n)=>{const a=[];for(let i=0;i<n;i++)a.push((v>>>(8*i))&255);return a};
+  const d=new Date(), time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  files.forEach(([name,data])=>{
+    const nm=enc.encode(name), crc=vrCrc(data);
+    const common=[].concat(num(20,2),num(0x0800,2),num(0,2),num(time,2),num(date,2),num(crc,4),num(data.length,4),num(data.length,4),num(nm.length,2),num(0,2));
+    const head=new Uint8Array(num(0x04034b50,4).concat(common));
+    chunks.push(head,nm,data);
+    dir.push(new Uint8Array(num(0x02014b50,4).concat(num(20,2),common,num(0,2),num(0,2),num(0,2),num(0,4),num(at,4))),nm);
+    at+=head.length+nm.length+data.length;
+  });
+  const dirSize=dir.reduce((n,x)=>n+x.length,0);
+  const end=new Uint8Array(num(0x06054b50,4).concat(num(0,2),num(0,2),num(files.length,2),num(files.length,2),num(dirSize,4),num(at,4),num(0,2)));
+  const all=chunks.concat(dir,[end]), out=new Uint8Array(all.reduce((n,x)=>n+x.length,0)); let p=0; all.forEach(x=>{out.set(x,p);p+=x.length});
+  return out;
+}
+/* root: the report on screen (already in the chosen language); pngs: one picture per chart, in the same order */
+function vrDocx(root,pngs,footer){
+  const enc=new TextEncoder(), svgs=[...root.querySelectorAll('svg')];
+  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const body=vrBlocks(root,{},{svgs,cell:false},10466);
+  const doc=`${X}<w:document ${NS}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="1000" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const style=(id,name,size,color,before)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${before}" w:after="60"/>${id==='Title'?'<w:jc w:val="center"/>':''}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr></w:style>`;
+  const styles=`${X}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI" w:eastAsia="Calibri"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="40" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${style('Title','Title',30,'8A3B12',80)}${style('Heading1','heading 1',23,'8A3B12',140)}${style('Heading2','heading 2',20,'000000',80)}</w:styles>`;
+  const foot=`${X}<w:ftr ${NS}>${vrPara(vrRun(footer,{color:'555555',size:12}),'','<w:spacing w:after="0"/>')}</w:ftr>`;
+  const rel=(id,type,target)=>`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
+  const docRels=`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel('rIdStyles','styles','styles.xml')}${rel('rIdFtr','footer','footer1.xml')}${pngs.map((x,i)=>rel('rIdImg'+(i+1),'image','media/chart'+(i+1)+'.png')).join('')}</Relationships>`;
+  const rootRels=`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel('rId1','officeDocument','word/document.xml')}</Relationships>`;
+  const over=(part,type)=>`<Override PartName="${part}" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${type}+xml"/>`;
+  const types=`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${over('/word/document.xml','document.main')}${over('/word/styles.xml','styles')}${over('/word/footer1.xml','footer')}</Types>`;
+  return vrZip([['[Content_Types].xml',enc.encode(types)],['_rels/.rels',enc.encode(rootRels)],['word/document.xml',enc.encode(doc)],['word/styles.xml',enc.encode(styles)],['word/footer1.xml',enc.encode(foot)],['word/_rels/document.xml.rels',enc.encode(docRels)]].concat(pngs.map((b,i)=>['word/media/chart'+(i+1)+'.png',b])));
+}
+/* one chart as a picture, in the light colours used for printing */
+function vrSvgPng(svg){
+  return new Promise((done,fail)=>{
+    const s=svg.cloneNode(true), ns='http://www.w3.org/2000/svg';
+    s.setAttribute('xmlns',ns); s.setAttribute('width','900'); s.setAttribute('height','900'); s.removeAttribute('style');
+    const st=document.createElementNS(ns,'style');
+    st.textContent="text{fill:#000;font-weight:800;font-family:'Segoe UI','Nirmala UI',Arial,sans-serif}.ln{stroke:#000;fill:none;stroke-width:3.8;stroke-linejoin:miter}.lag{fill:#f3e3d3}.sm{fill:#555}";
+    s.insertBefore(st,s.firstChild);
+    const img=new Image();
+    img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=900;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,900);g.drawImage(img,0,0,900,900);
+      const bin=atob(cv.toDataURL('image/png').split(',')[1]), b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);done(b)}catch(e){fail(e)}};
+    img.onerror=()=>fail(new Error('a chart could not be turned into a picture'));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s));
+  });
+}
+async function vrWordBytes(){
+  const root=document.getElementById('vpreport'); if(!root)throw new Error('open the report first');
+  const pngs=[]; for(const s of root.querySelectorAll('svg'))pngs.push(await vrSvgPng(s));
+  return vrDocx(root,pngs,'AppstroSutras by Anoopam Shukla. '+vrDisclaimer());
+}
+async function vrWord(){
+  try{
+    const name=vrFileName(curChart(),'docx'), bytes=await vrWordBytes();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  }catch(e){alert('The Word file could not be made: '+e.message)}
+}
+
+addTrX([
+ ['Report of this page','इस पृष्ठ की रिपोर्ट','આ પાનાનો અહેવાલ'],
+ ['Open report (edit, save, print, Word, PDF)','रिपोर्ट खोलें (संपादन, सेव, प्रिंट, Word, PDF)','અહેવાલ ખોલો (સુધારો, સેવ, પ્રિન્ટ, Word, PDF)'],
+ ['Saved reports','सेव की गई रिपोर्टें','સેવ કરેલા અહેવાલો'],
+ ['← Back to the screen','← स्क्रीन पर लौटें','← સ્ક્રીન પર પાછા'],
+ ['Save report','रिपोर्ट सेव करें','અહેવાલ સેવ કરો'],
+ ['Update saved report','सेव रिपोर्ट अद्यतन करें','સેવ અહેવાલ અપડેટ કરો'],
+ ['Save as a new report','नई रिपोर्ट के रूप में सेव करें','નવા અહેવાલ તરીકે સેવ કરો'],
+ ['New report','नई रिपोर्ट','નવો અહેવાલ'],
+ ['Word (.docx)','Word (.docx)','Word (.docx)'],
+ ['Open now','अभी खुली','હાલ ખુલ્લો'],
+ ['Reports are saved with this horoscope on this device. To change the periods or charts, go back to the screen, choose, and open the report again.','रिपोर्टें इस कुंडली के साथ इसी उपकरण पर सेव होती हैं। दशा या कुंडली बदलने के लिए स्क्रीन पर लौटें, चुनें और रिपोर्ट फिर खोलें।','અહેવાલો આ કુંડળી સાથે આ જ ઉપકરણ પર સેવ થાય છે. દશા કે કુંડળી બદલવા સ્ક્રીન પર પાછા જઈ પસંદ કરો અને અહેવાલ ફરી ખોલો.'],
+ ['Edit the report','रिपोर्ट संपादित करें','અહેવાલ સુધારો'],
+ ['Report title','रिपोर्ट शीर्षक','અહેવાલ શીર્ષક'],
+ ['Observations','अवलोकन','અવલોકન'],
+ ['Advice / remedy','सलाह / उपाय','સલાહ / ઉપાય'],
+ ['Include in the report','रिपोर्ट में शामिल करें','અહેવાલમાં સમાવો'],
+ ['Dignity of the Dasha lords','दशा स्वामियों की स्थिति','દશા સ્વામીઓની સ્થિતિ'],
+ ['Dignity of all natal planets','सभी जन्म ग्रहों की स्थिति','બધા જન્મ ગ્રહોની સ્થિતિ'],
+ ['Transit planets at the beginning moments','आरंभ क्षणों के गोचर ग्रह','આરંભ ક્ષણોના ગોચર ગ્રહો'],
+ ['Comparison of year lengths','वर्ष-मान की तुलना','વર્ષ-માનની સરખામણી'],
+ ['Full Mahadasha and Antardasha table','महादशा और अंतर्दशा की पूरी तालिका','મહાદશા અને અંતર્દશાનું પૂરું કોષ્ટક'],
+ ['The birth details, charts and the birth-time warning are always included. Calculated figures cannot be typed over here. The Word file can be edited in Word.','जन्म विवरण, कुंडलियाँ और जन्म समय की चेतावनी सदा शामिल रहती हैं। गणना के आँकड़े यहाँ बदले नहीं जा सकते। Word फ़ाइल Word में संपादित की जा सकती है।','જન્મ વિગત, કુંડળીઓ અને જન્મ સમયની ચેતવણી હંમેશાં સામેલ રહે છે. ગણતરીના આંકડા અહીં બદલી શકાતા નથી. Word ફાઇલ Word માં સુધારી શકાય છે.'],
+ ['Saved reports of this horoscope','इस कुंडली की सेव रिपोर्टें','આ કુંડળીના સેવ અહેવાલો'],
+ ['Report','रिपोर्ट','અહેવાલ'],
+ ['Title','शीर्षक','શીર્ષક'],
+ ['Saved on','सेव दिनांक','સેવ તારીખ'],
+ ['Period','दशा','દશા'],
+ ['Open / edit','खोलें / संपादित करें','ખોલો / સુધારો'],
+ ['Saved then','तब सेव किया','ત્યારે સેવ કરેલું'],
+ ['The calculation has changed since this report was saved (birth details or settings). The figures below are calculated afresh.','इस रिपोर्ट को सेव करने के बाद गणना बदल गई है (जन्म विवरण या सेटिंग)। नीचे के आँकड़े नए सिरे से निकाले गए हैं।','આ અહેવાલ સેવ કર્યા પછી ગણતરી બદલાઈ છે (જન્મ વિગત કે સેટિંગ). નીચેના આંકડા નવેસરથી ગણ્યા છે.'],
+ ['Vimshottari Pravesh report','विंशोत्तरी प्रवेश रिपोर्ट','વિંશોત્તરી પ્રવેશ અહેવાલ'],
+ ['Lunar node','चंद्र पात','ચંદ્ર પાત'],
+ ['True node','स्पष्ट पात','સ્પષ્ટ પાત'],
+ ['Mean node','मध्यम पात','મધ્યમ પાત'],
+ ['Report date','रिपोर्ट दिनांक','અહેવાલ તારીખ'],
+ ['Ayanamsa in use','प्रयुक्त अयनांश','વપરાયેલ અયનાંશ'],
+ ['Periods shown as on','दशाएँ इस दिनांक की','દશાઓ આ તારીખની'],
+ ['The time is calculated, not proven accurate.','समय गणना से निकला है, उसकी शुद्धता प्रमाणित नहीं है।','સમય ગણતરીથી મળ્યો છે, તેની ચોકસાઈ સાબિત થઈ નથી.'],
+ ['Dignity of the Dasha lords with the Pravesh Lagna','प्रवेश लग्न के साथ दशा स्वामियों की स्थिति','પ્રવેશ લગ્ન સાથે દશા સ્વામીઓની સ્થિતિ'],
+ ['Transit planets at the beginning moments (kept separate from natal dignity)','आरंभ क्षणों के गोचर ग्रह (जन्म बल से अलग)','આરંભ ક્ષણોના ગોચર ગ્રહો (જન્મ બળથી અલગ)'],
+ ["Astrologer's notes (written by the astrologer, not calculated)",'ज्योतिषी की टिप्पणियाँ (ज्योतिषी द्वारा लिखी, गणना से नहीं)','જ્યોતિષીની નોંધ (જ્યોતિષીએ લખેલી, ગણતરીથી નહીં)'],
+ ['The tables and charts are calculated by AppstroSutras. These are indications for study, not predictions.','तालिकाएँ और कुंडलियाँ AppstroSutras की गणना हैं। ये अध्ययन के संकेत हैं, भविष्यवाणी नहीं।','કોષ્ટકો અને કુંડળીઓ AppstroSutras ની ગણતરી છે. આ અભ્યાસ માટેના સંકેત છે, ભવિષ્યવાણી નથી.']]);
+
+/* ---------- tests ---------- */
+/* reads a stored zip and checks every file's length and check number */
+function vrUnzip(b){
+  const dec=new TextDecoder(), u=(o,n)=>{let v=0;for(let i=n-1;i>=0;i--)v=v*256+b[o+i];return v}, out={}; let p=0, bad=0;
+  while(p+4<=b.length&&u(p,4)===0x04034b50){const crc=u(p+14,4), size=u(p+18,4), nl=u(p+26,2), name=dec.decode(b.slice(p+30,p+30+nl)), data=b.slice(p+30+nl,p+30+nl+size); if(vrCrc(data)!==crc||data.length!==size)bad++; out[name]=data; p+=30+nl+size}
+  let c=0; while(u(p,4)===0x02014b50){c++; p+=46+u(p+28,2)+u(p+30,2)+u(p+32,2)}
+  if(u(p,4)!==0x06054b50||u(p+10,2)!==c||c!==Object.keys(out).length)bad++;
+  return {files:out,bad};
+}
+function vrTests(){
+  const R=[],t=cxT(R);
+  const base={id:'vrT',name:'Report & <Check>',date:'1980-08-07',time:'10:30',tz:5.5,lat:23.2599,lon:77.4126,place:'test',ay:'lahiri',node:'mean',hs:'whole'};
+  const keep=[V.chartId,V.dtop,V.dsms,V.vpvar,V.vplv,V.vps,V.style,V.vpRep], keepUi=S.ui, hold=[render,save,window.confirm,window.scrollTo];
+  let htmlBad=0, htmlN=0, partBad=0, docBad=0, docN=0, noteBad=0, saveBad=0, warnBad=0, screenBad=0, broken=0;
+  const parse=h=>new DOMParser().parseFromString(h,'text/html'), plain=h=>h.replace(/<style>[\s\S]*?<\/style>/g,' ').replace(/<[^>]+>/g,' ');
+  const c=Object.assign({},base);
+  try{
+    render=()=>{}; save=()=>{}; window.confirm=()=>true; window.scrollTo=()=>{};
+    S.ui=Object.assign({},keepUi,{pref:Object.assign({},keepUi&&keepUi.pref,{dateFmt:'iso',time12:false,yearLen:365.25})});
+    S.charts.push(c); V.chartId=c.id; V.dtop='vpc'; V.dsms=Date.UTC(2026,10,26,12,0); V.vpvar='janma'; V.vplv=0; V.vps=null; V.vpRep=null;
+    const C=getC(c), off=5.5;
+    const normal=parse(vVimPravesh()); if(!normal.querySelector('[data-vp="repbar"] button')||normal.querySelector('#vpreport'))screenBad++;
+    vrOpen();
+    const screen=vVimPravesh(), sd=parse(screen);
+    if(!sd.querySelector('#vpreport')||sd.querySelector('[data-vp="chooser"]'))screenBad++;
+    const labels=[...sd.querySelectorAll('[data-vr="tools"] button')].map(x=>x.textContent);
+    if(!['← Back to the screen','Save report','New report','Print','PDF','Word (.docx)'].every(x=>labels.includes(x)))screenBad++;
+    if(!sd.querySelector('[data-vr="tools"]').classList.contains('noprint')||!sd.querySelector('[data-vr="editor"]').classList.contains('noprint'))screenBad++;
+    [0,1,2,3].forEach(level=>{['south','north'].forEach(style=>{
+      V.vplv=level; V.style=style; const sel=vpSelect(C.dasha), nodes=level?[sel.node]:sel.chain;
+      V.vpRep.parts=vrDefaultParts(); V.vpRep.obs='First line & <b>not bold</b>\nसूचना second line'; V.vpRep.adv='Advice "quoted"'; V.vpRep.title='My title <x>';
+      const h=vrReportHTML(c,C,C,off), d=parse(h), root=d.getElementById('vpreport'); htmlN++;
+      if(/undefined|NaN|Invalid Date/.test(plain(h)))broken++;
+      if(root.querySelectorAll('svg').length!==nodes.length+1||root.querySelectorAll('select,input,textarea,button').length)htmlBad++;
+      nodes.forEach(x=>{const M=vpMoment(c,x.start,off); if(!root.textContent.includes(dvStamp(x.start,off))||!root.textContent.includes(SIGNS[M.lagna]))htmlBad++});
+      if(!root.textContent.includes('The Pravesh Lagna is very sensitive'))htmlBad++;
+      if(root.querySelector('[data-vr="obs"]').textContent!==V.vpRep.obs||root.querySelector('[data-vr="obs"]').children.length||root.querySelector('[data-vr="title"]').textContent!=='My title <x>'||root.querySelector('x'))noteBad++;
+      /* every optional part can be left out; the warning stays */
+      VR_PARTS.forEach(([k])=>{V.vpRep.parts=vrDefaultParts();V.vpRep.parts[k]=!V.vpRep.parts[k];const q=parse(vrReportHTML(c,C,C,off));if(!!q.querySelector('[data-vr-sec="'+k+'"]')!==V.vpRep.parts[k])partBad++});
+      V.vpRep.parts={natal:false,lords:false,all:false,transit:false,years:false,full:false};
+      const bare=parse(vrReportHTML(c,C,C,off)); if(bare.querySelector('[data-vr-sec]')||!bare.getElementById('vpreport').textContent.includes('The Pravesh Lagna is very sensitive'))partBad++;
+      /* the Word file, with stand-in pictures */
+      V.vpRep.parts=vrDefaultParts(); V.vpRep.parts.full=level===0;
+      const wr=parse(vrReportHTML(c,C,C,off)).getElementById('vpreport'), pics=[...wr.querySelectorAll('svg')].map((s,i)=>new Uint8Array([137,80,78,71,i]));
+      const z=vrUnzip(vrDocx(wr,pics,'Footer & text')); docN++;
+      if(z.bad)docBad++;
+      if(!['[Content_Types].xml','_rels/.rels','word/document.xml','word/styles.xml','word/footer1.xml','word/_rels/document.xml.rels'].every(n=>z.files[n])||Object.keys(z.files).filter(n=>n.startsWith('word/media/')).length!==pics.length)docBad++;
+      const xml={}; Object.keys(z.files).filter(n=>/\.(xml|rels)$/.test(n)).forEach(n=>{xml[n]=new DOMParser().parseFromString(new TextDecoder().decode(z.files[n]),'application/xml'); if(xml[n].getElementsByTagName('parsererror').length)docBad++});
+      const doc=xml['word/document.xml'], W='http://schemas.openxmlformats.org/wordprocessingml/2006/main', all=[...doc.getElementsByTagNameNS(W,'t')].map(x=>x.textContent).join('');
+      if(doc.getElementsByTagNameNS(W,'drawing').length!==pics.length)docBad++;
+      if([...doc.getElementsByTagNameNS(W,'tc')].some(x=>!x.lastElementChild||x.lastElementChild.localName!=='p'))docBad++;
+      nodes.forEach(x=>{if(!all.includes(dvStamp(x.start,off))||!all.includes(SIGNS[vpMoment(c,x.start,off).lagna]))docBad++});
+      if(!all.includes('First line & <b>not bold</b>')||!all.includes('सूचना second line')||!all.includes('Advice "quoted"')||!all.includes('Report & <Check>')||!all.includes('very sensitive to the birth time'))docBad++;
+      /* every table of the report is in the file, each row of it */
+      const wantRows=[...wr.querySelectorAll('tr')].length, boardRows=Math.ceil(wr.querySelector('.vr-board').children.length/2);
+      if(doc.getElementsByTagNameNS(W,'tr').length!==wantRows+boardRows)docBad++;
+    })});
+    /* save, change the screen, open again, edit, save as new, delete */
+    V.vplv=0; V.style='north'; V.vpvar='kshema'; V.vps={key:vpKey(),m:5,a:2,p:6};
+    V.vpRep=vrBlank(c.id); V.vpRep.title='One'; V.vpRep.obs='obs one'; V.vpRep.parts.full=true; vrSave(false);
+    const want=vpSelect(dvDashas(C,'kshema')).node.start;
+    if(vrList(c).length!==1||V.vpRep.id!=='VPR-01')saveBad++;
+    V.vpvar='janma'; V.vps=null; V.vplv=2; V.style='south'; V.dsms=Date.UTC(2001,0,1); V.vpRep=vrBlank(c.id); vrLoad('VPR-01');
+    if(V.vpRep.title!=='One'||V.vpRep.obs!=='obs one'||!V.vpRep.parts.full||V.vpvar!=='kshema'||V.vplv!==0||V.style!=='north'||vpSelect(dvDashas(C,'kshema')).node.start!==want)saveBad++;
+    const same=parse(vVimPravesh()); if(same.querySelector('[data-vr="changed"]'))warnBad++;
+    V.vpRep.obs='obs edited'; vrSave(false); if(vrList(c).length!==1||vrList(c)[0].obs!=='obs edited'||!vrList(c)[0].updated)saveBad++;
+    vrSave(true); if(vrList(c).length!==2||V.vpRep.id!=='VPR-02')saveBad++;
+    if(parse(vVimPravesh()).querySelectorAll('[data-vr-id]').length!==2)saveBad++;
+    S.ui.pref.yearLen=360; if(!parse(vVimPravesh()).querySelector('[data-vr="changed"]'))warnBad++; S.ui.pref.yearLen=365.25;
+    vrDelete('VPR-02'); if(vrList(c).length!==1||V.vpRep.id!==null)saveBad++;
+    window.confirm=()=>false; vrDelete('VPR-01'); if(vrList(c).length!==1)saveBad++; window.confirm=()=>true;
+    /* a draft for one horoscope never shows on another; stored horoscope figures are untouched */
+    if(vrShowing(Object.assign({},c,{id:'other'})))saveBad++;
+    if(getC(c)!==C)saveBad++;
+    vrClose(); if(parse(vVimPravesh()).querySelector('#vpreport'))screenBad++;
+  }finally{
+    [render,save,window.confirm,window.scrollTo]=hold; const i=S.charts.indexOf(c); if(i>=0)S.charts.splice(i,1); S.ui=keepUi;
+    [V.chartId,V.dtop,V.dsms,V.vpvar,V.vplv,V.vps,V.style,V.vpRep]=keep;
+  }
+  t('The screen offers the report; the report screen has Back, Save, New, Print, PDF and Word, and its buttons and boxes are never printed',0,screenBad);
+  t('The report holds the natal chart and each chosen Pravesh chart with its beginning date, time and Lagna and the birth-time warning (all views, both chart styles)','8,0',htmlN+','+htmlBad);
+  t('Typed title and notes appear exactly as typed and are never read as page code',0,noteBad);
+  t('Each optional part can be put in or left out; the birth-time warning always stays',0,partBad);
+  t('Word file: a sound package with readable parts, one picture per chart, every table row, the dates, Lagnas, warning and typed notes (Hindi and symbols included)','8,0',docN+','+docBad);
+  t('Saved reports: save, open (restores variation, periods, charts and style), update, save as new, and delete only after confirmation',0,saveBad);
+  t('A saved report whose calculation has since changed says so, and only then',0,warnBad);
+  t('No broken value appears in the report',0,broken);
+  return R;
+}
+
+/* ============ PRINTING – fit wide tables to the page, only while printing ============
+   The rest of the print fixes are in the stylesheet (disclaimer in its own page footer, scrolling boxes printed in full)
+   and in chartPicker() (the list of horoscopes is never printed).
+   A table is touched only when it is wider than the space it has on paper: first its letters and padding are made
+   smaller and its text may wrap; if it still does not fit, the whole table is scaled down. If that would make a table
+   too small to read on an upright page, the printout is set to landscape. After printing, all is undone. */
+const PF_SMALLEST=0.65;   /* a table scaled below this asks for a landscape page */
+const PF_CHANGED=[];
+function pfUndo(){
+  while(PF_CHANGED.length){const [tb,style]=PF_CHANGED.pop(); tb.classList.remove('pf-wide'); if(!tb.getAttribute('class'))tb.removeAttribute('class'); pfPutStyle(tb,style)}
+  document.documentElement.classList.remove('pf-printing','pf-measure','pf-land');
+  const page=document.getElementById('pf-page'); if(page)page.remove();
+}
+/* (setting an empty value first makes the browser really drop the attribute) */
+const pfPutStyle=(el,s)=>{if(s===null){el.setAttribute('style','');el.removeAttribute('style')}else el.setAttribute('style',s)};
+/* narrowest width the table can take (the table's settings are put back exactly) */
+function pfMin(tb){const keep=tb.getAttribute('style'); tb.style.width='min-content'; const w=tb.offsetWidth; pfPutStyle(tb,keep); return w}
+/* width of the place the table sits in, read with the table taken out so that it cannot stretch it */
+function pfRoom(tb,main){
+  const keep=tb.getAttribute('style'); tb.style.display='none';
+  const p=tb.parentElement, cs=getComputedStyle(p), w=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);
+  pfPutStyle(tb,keep);
+  return w>=100?Math.min(w,main.clientWidth):main.clientWidth-30;
+}
+/* one pass over the tables; returns the strongest scaling that was needed (1 = none) */
+function pfPass(main){
+  let least=1;
+  [...main.querySelectorAll('table')].forEach(tb=>{
+    const outer=tb.parentElement.closest('table');
+    if(tb.closest('.noprint')||tb.classList.contains('vr-frame')||(outer&&!outer.classList.contains('vr-frame'))||!tb.getClientRects().length)return;
+    const room=pfRoom(tb,main); if(pfMin(tb)<=room+2)return;
+    PF_CHANGED.push([tb,tb.getAttribute('style')]);
+    tb.classList.add('pf-wide');
+    const need=pfMin(tb);
+    if(need>room+2){const k=Math.floor(room/need*1000)/1000; least=Math.min(least,k); tb.style.width=need+'px'; tb.style.maxWidth='none'; tb.style.zoom=String(k)}
+  });
+  return least;
+}
+function pfFit(){
+  pfUndo();
+  const main=document.getElementById('main'); if(!main)return 0;
+  const root=document.documentElement;
+  root.classList.add('pf-printing','pf-measure');   /* pf-measure lays the page out about as wide as upright A4 or Letter */
+  if(pfPass(main)<PF_SMALLEST){
+    pfUndo();
+    const page=document.createElement('style'); page.id='pf-page'; page.textContent='@page{size:landscape}'; document.head.appendChild(page);
+    root.classList.add('pf-printing','pf-measure','pf-land');
+    pfPass(main);
+  }
+  root.classList.remove('pf-measure');
+  return PF_CHANGED.length;
+}
+window.addEventListener('beforeprint',pfFit);
+window.addEventListener('afterprint',pfUndo);
+
+/* ---------- tests ---------- */
+function pfTests(){
+  const R=[],t=cxT(R);
+  const css=document.querySelector('style').textContent, disc=css.lastIndexOf('.disc{font-size:12px'), fix=css.indexOf('/* print fixes */');
+  const block=fix>=0?css.slice(fix):'';
+  t('Print style: the disclaimer has its own page footer and no longer floats over the text; this rule comes after the screen rule for the disclaimer','true,true,true',
+    [disc>=0&&fix>disc,/body\{display:table!important/.test(block),/footer\.disc\{display:table-footer-group!important;position:static!important/.test(block)].join());
+  t('Print style: scrolling boxes are printed in full','true',block.includes('main [style*="max-height"]{max-height:none!important;overflow:visible!important}'));
+  t('A locked screen still prints nothing of the workbench','true',/body\.locked main,body\.locked \.disc\{display:none!important\}/.test(css));
+
+  /* the horoscope list is never part of a printout */
+  const keep=[V.chartId,V.view,V.cxt_ps,V.cpCtx], hold=[render,save];
+  const mine={id:'pfA',name:'Printcheck Selected',date:'1980-08-07',time:'10:30',tz:5.5,lat:23.2599,lon:77.4126,place:'test',ay:'lahiri',node:'mean',hs:'whole'};
+  const other=Object.assign({},mine,{id:'pfB',name:'Aaaa Otherclient',date:'1983-02-11',place:'Otherplace',cid:'OTH-1'});
+  let listBad=0, onScreen=0;
+  const printed=html=>{const d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html'); d.querySelectorAll('.noprint,select,datalist,script,style').forEach(e=>e.remove()); return d.body.textContent};
+  try{
+    render=()=>{}; save=()=>{}; S.charts.unshift(other,mine); V.chartId=mine.id;
+    [()=>{V.view='consult';return vConsult()},()=>{V.view='predict';V.cxt_ps='ls';return vPredict()},()=>{V.view='birth';V.cpCtx='';return chartPicker()}].forEach(make=>{
+      const h=make(); if(h.includes('Aaaa Otherclient'))onScreen++; const p=printed(h); if(p.includes('Aaaa Otherclient')||p.includes('Otherplace')||p.includes('Select a chart'))listBad++;
+    });
+  }finally{
+    [render,save]=hold; [mine,other].forEach(c=>{const i=S.charts.indexOf(c); if(i>=0)S.charts.splice(i,1)}); [V.chartId,V.view,V.cxt_ps,V.cpCtx]=keep;
+  }
+  t('The list of horoscopes stays on screen but is left out of the Consultation, log sheet and chart-picker printouts','3,0',onScreen+','+listBad);
+
+  /* wide tables */
+  const main=document.getElementById('main'), locked=document.body.classList.contains('locked'), box=document.createElement('div');
+  document.body.classList.remove('locked');
+  const cells=(n,word)=>'<tr>'+Array.from({length:n},(_,i)=>`<td style="white-space:nowrap">${word} ${i}</td>`).join('')+'</tr>';
+  box.innerHTML=`<div style="width:500px;overflow-x:auto" id="pf1"><table style="font-size:14px">${cells(14,'Nakshatra pada')}</table></div><div style="width:500px;overflow-x:auto" id="pf2"><table style="font-size:14px">${cells(40,'Uttaraphalguni')}</table></div><div style="width:500px" id="pf3"><table>${cells(3,'ok')}</table></div><div class="noprint" style="width:200px"><table>${cells(14,'Nakshatra pada')}</table></div>`;
+  let fitted=0, over=0, untouched=false, restored=false, left=-1, before='', land='', mild='';
+  try{
+    main.appendChild(box);
+    const html=()=>box.innerHTML.replace(/ class=""/g,'');
+    before=html();
+    fitted=pfFit();
+    land=[!!document.getElementById('pf-page'),document.documentElement.classList.contains('pf-land')].join();
+    ['pf1','pf2'].forEach(id=>{const d=document.getElementById(id), tb=d.querySelector('table'); if(tb.getBoundingClientRect().width>d.getBoundingClientRect().width+3||!tb.classList.contains('pf-wide'))over++});
+    untouched=!document.getElementById('pf3').querySelector('table').className&&!box.querySelector('.noprint table').className;
+    pfUndo(); restored=html()===before; left=PF_CHANGED.length+(document.documentElement.classList.contains('pf-printing')?1:0)+(document.getElementById('pf-page')?1:0);
+    document.getElementById('pf2').remove(); document.getElementById('pf1').innerHTML=`<table style="font-size:14px">${cells(8,'Nakshatra pada')}</table>`; pfFit(); mild=[!!document.getElementById('pf-page'),main.querySelectorAll('#pf1 table.pf-wide').length].join(); pfUndo();
+  }finally{pfUndo(); box.remove(); if(locked)document.body.classList.add('locked')}
+  t('While printing, a table too wide for its place is made to fit, also one with very many columns',  'true,0',(fitted>=2)+','+over);
+  t('Tables that already fit, and parts that are not printed, are left alone','true',untouched);
+  t('After printing every table is exactly as before','true,0',restored+','+left);
+  t('Landscape is asked for only when a table would be too small to read on an upright page','true,true|false,1',land+'|'+mild);
+  return R;
+}
+
 /* ============ KP – KRISHNAMURTI PADDHATI ============ */
 addTr([['KP','केपी','કેપી'],['Planets & Cusps','ग्रह और भाव-संधि','ગ્રહ અને ભાવ-સંધિ'],['Significators','कारक (सिग्निफिकेटर)','કારક (સિગ્નિફિકેટર)'],['Ruling Planets','शासक ग्रह (RP)','શાસક ગ્રહ (RP)'],['Event Analysis','घटना विश्लेषण','ઘટના વિશ્લેષણ'],['KP Chart','केपी कुंडली','કેપી કુંડળી'],['Star lord','नक्षत्र स्वामी','નક્ષત્ર સ્વામી'],['Sub lord','उप स्वामी (Sub)','ઉપ સ્વામી (Sub)'],['Sub-sub lord','उप-उप स्वामी','ઉપ-ઉપ સ્વામી'],['Cusp','भाव-संधि','ભાવ-સંધિ'],['Apply KP settings','केपी सेटिंग लागू करें','કેપી સેટિંગ લાગુ કરો'],['Day lord','वार स्वामी','વાર સ્વામી']]);
 function kpLords(lon){
@@ -15784,7 +16945,7 @@ function chartPicker(){
   if(sel&&V.cpCtx!=='consult'&&V.cpCtx!=='edit'&&V.cpCtx!=='ps'){const C=getC(sel);
     selBar=`<div style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--acc2)"><b>Selected:</b> ${esc(sel.name)} <span class="mute">· ${esc(sel.date)} ${esc(sel.time)} · ${SIGNS[C.lagna]} Lagna · ${SIGNS[C.P.Moon.sign]} Moon</span>
      <div class="row" style="margin-top:6px"><button class="sm pri" onclick="go('work','${sel.id}')">Open in Astro Lab</button><button class="sm" onclick="go('charts3')">Charts</button><button class="sm" onclick="go('strength')">Strength</button><button class="sm" onclick="go('dasha')">Dasha</button><button class="sm" onclick="go('transit')">Transit</button></div></div>`}
-  return `<div class="card"><h3>Select a chart</h3>
+  return `<div class="card noprint"><h3>Select a chart</h3>
    <div class="row"><input id="cp_q" type="search" placeholder="Search by name…" value="${esc(V.q||'')}" oninput="cpQ(this.value)" style="flex:1;min-width:170px">
     <select onchange="cpPick(this.value)"><option value="">— Select from list —</option>${all.map(c=>`<option value="${c.id}"${c.id===V.chartId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
    <div class="row" style="margin-top:8px;gap:3px"><button class="sm ${!V.az?'on':''}" onclick="cpAz('')">All</button>${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(L=>`<button class="sm ${V.az===L?'on':''}" ${letters.has(L)?'':'disabled style="opacity:.3"'} onclick="cpAz('${L}')">${L}</button>`).join('')}</div>
